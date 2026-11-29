@@ -155,7 +155,9 @@ whole categories of sites in every app and browser, private windows included:
 - **Holding.** Switching it on asks once for your Mac password, to point the Mac's DNS at
   Sandglass. Switching it off, unticking a list, allowing a domain or changing where lookups go
   is held by the settings lock. If the Mac's DNS is pointed somewhere else while the filter is
-  on, every group is held until it is put back. A small profile switches off the browsers' own
+  on, every group is held until it is put back — and so it is when lookups stop reaching the
+  filter although the settings still point at it (an encrypted DNS profile, a VPN or a DNS app
+  taking them first), which Sandglass checks every 30 seconds with a test name only it answers. A small profile switches off the browsers' own
   encrypted DNS (Chrome, Edge, Brave, Firefox); removing it holds every group too.
 
 If you ever remove Sandglass while the filter is on, give the Mac its DNS back with

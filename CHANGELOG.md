@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-11-29
+
+### Fixed
+
+- The DNS filter now notices when lookups never reach it although the Mac's DNS settings point
+  at it — an encrypted DNS profile (such as a NextDNS one), a VPN's DNS proxy or a DNS app taking
+  them first. Every 30 seconds it looks up a fresh test name through the system resolver that
+  only the filter answers; three misses in a row hold every group until the cause is removed.
+
 ## [1.4.0] - 2026-11-29
 
 ### Added
@@ -192,7 +201,8 @@ First public release.
 - Stats page from a local event log.
 - All data on-device in `~/Library/Application Support/Sandglass`.
 
-[Unreleased]: https://github.com/moritzthln/sandglass/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/moritzthln/sandglass/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/moritzthln/sandglass/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/moritzthln/sandglass/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/moritzthln/sandglass/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/moritzthln/sandglass/compare/v1.2.0...v1.2.1

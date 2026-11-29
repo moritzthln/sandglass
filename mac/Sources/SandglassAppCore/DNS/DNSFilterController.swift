@@ -45,13 +45,18 @@ public final class DNSFilterController {
     }
     @ObservationIgnored private var ticks = 0
     @ObservationIgnored private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private let lookup: SystemLookingUp
+    @ObservationIgnored private var canary = DNSCanaryTracker()
+    @ObservationIgnored private var canaryInFlight = false
 
     public init(
         directory: URL,
         system: SystemDNSControlling = MacSystemDNS(),
-        transport: DNSTransporting = DNSTransport()
+        transport: DNSTransporting = DNSTransport(),
+        lookup: SystemLookingUp = SystemResolverLookup()
     ) {
         self.directory = directory
+        self.lookup = lookup
         self.system = system
         lists = BlocklistStore(directory: directory)
         recordStore = DNSFilterRecordStore(directory: directory)
@@ -86,14 +91,33 @@ public final class DNSFilterController {
             record = next
             recordStore.save(record)
         }
+        checkLookupsReachFilter(settings: settings, servers: servers)
         let status = DNSGuard.status(
             enabled: settings.enabled, record: record, servers: servers,
-            profileInstalled: snapshot.profileInstalled
+            profileInstalled: snapshot.profileInstalled,
+            lookupsReachFilter: canary.lookupsReachFilter
         )
         keepServer(running: settings.enabled || status == .releasing || pointsHere(servers))
         if snapshot.status != status { snapshot.status = status }
         if ticks % 2 == 0 { Task { await refreshCounters() } }
         return status
+    }
+
+    /// While the filter is on, set up and answering, asks the system resolver for a canary name
+    /// now and then — see `DNSCanary`. Anything else resets the count: there is nothing to check.
+    private func checkLookupsReachFilter(settings: DNSFilterSettings, servers: [String]?) {
+        guard settings.enabled, record.armed, pointsHere(servers), server.isRunning else {
+            canary.reset()
+            return
+        }
+        guard !canaryInFlight, ticks % canary.interval == 3 % canary.interval else { return }
+        canaryInFlight = true
+        let lookup = lookup
+        Task { [weak self] in
+            let addresses = await lookup.addresses(of: DNSCanary.freshName())
+            self?.canary.record(addresses)
+            self?.canaryInFlight = false
+        }
     }
 
     private func pointsHere(_ servers: [String]?) -> Bool {

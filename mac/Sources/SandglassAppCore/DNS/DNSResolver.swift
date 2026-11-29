@@ -67,6 +67,8 @@ public actor DNSResolver {
     }
 
     private func respond(to query: DNSQuery, raw: [UInt8]) async -> DNSResponse {
+        // Answered whether filtering or not: the app's check that lookups really reach here.
+        if DNSCanary.isCanary(query.name) { return .canaryAnswer(for: query) }
         guard rules.filtering else { return await forward(query, raw: raw) }
         switch rules.policy.decide(query.name).action {
         case .forwardUpstreamHost:

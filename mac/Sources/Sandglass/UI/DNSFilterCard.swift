@@ -96,6 +96,13 @@ private struct DNSFilterStatusRows: View {
                     + "Every group is held until it is installed again.",
                 tone: .warning, button: "Install…", run: installProfile
             )
+        case .bypassed(.lookupsGoElsewhere):
+            action(
+                "The Mac's DNS points here, but lookups never arrive: an encrypted DNS profile, "
+                    + "a VPN or a DNS app sends them elsewhere. Every group is held until it is "
+                    + "removed — look under Device Management and under Network → VPN & Filters.",
+                tone: .warning, button: "Open Device Management", run: openDeviceManagement
+            )
         case .releasing:
             action(
                 "Off. The Mac's DNS still points here, so the filter passes everything through "
@@ -127,6 +134,12 @@ private struct DNSFilterStatusRows: View {
             }
             .disabled(snapshot.working)
         }
+    }
+
+    private func openDeviceManagement() async -> String? {
+        let pane = URL(string: "x-apple.systempreferences:com.apple.Profiles-Settings.extension")
+        if let pane { NSWorkspace.shared.open(pane) }
+        return nil
     }
 
     private func installProfile() async -> String? {
