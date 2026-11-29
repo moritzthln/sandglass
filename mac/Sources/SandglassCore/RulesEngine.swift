@@ -30,6 +30,10 @@ public final class RulesEngine {
 
     /// Effects produced outside `tick()`. Drained by the next tick, so an effect can
     /// arrive up to a second late but is never lost.
+    /// Whether the DNS filter is switched on and the Mac's DNS no longer goes through it. Set by
+    /// the app every tick from what it can see of the system; held in memory only, because it is
+    /// a fact about this second, which the next look answers again. See `DNSGuard`.
+    public var dnsFilterBypassed = false
     var pendingEffects: [EngineEffect] = []
     /// The queue as it stood before the last `updateConfig`, which `revertConfig` puts back.
     private var effectsBeforeEdit: [EngineEffect]?
@@ -168,6 +172,12 @@ public final class RulesEngine {
         // long as the disagreement; putting the clock back is the way out.
         if config.preventTimeChange, time.wasChanged {
             return .blocked(reason: .clockTampered, untilText: "System clock was changed")
+        }
+        // Beside the clock, for the same reason and with the same way out: the DNS filter was
+        // switched on, and the Mac's lookups now go somewhere else. Above the pass, because the
+        // pass is a way out of a block, not a way out of the filter; putting the DNS back is.
+        if dnsFilterBypassed {
+            return .blocked(reason: .dnsFilterBypassed, untilText: "DNS filter was bypassed")
         }
         // Above everything the user can build, the four-hour focus session included: the pass is
         // the one way out of a block made to have none, and it lifts rather than ends — see

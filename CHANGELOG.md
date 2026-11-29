@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-11-29
+
+### Added
+
+- An optional DNS filter, off by default. Switched on in Settings, it blocks adult content and
+  the services that route around the filter for every app and browser, enforces SafeSearch and
+  optionally YouTube's Restricted Mode, and looks up everything else over encrypted DNS
+  (Cloudflare for Families by default, or Cloudflare, Quad9, a NextDNS profile or any
+  DNS-over-HTTPS address). Further lists, your own list addresses and your own blocked and allowed
+  domains can be added.
+- Switching the filter off, unticking a list, allowing a domain, turning SafeSearch off or
+  changing where lookups go are held by the settings lock. While the filter is on, pointing the
+  Mac's DNS elsewhere or removing the browser profile holds every group until it is put back.
+
 ## [1.3.0] - 2026-11-16
 
 ### Added
@@ -178,7 +192,8 @@ First public release.
 - Stats page from a local event log.
 - All data on-device in `~/Library/Application Support/Sandglass`.
 
-[Unreleased]: https://github.com/moritzthln/sandglass/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/moritzthln/sandglass/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/moritzthln/sandglass/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/moritzthln/sandglass/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/moritzthln/sandglass/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/moritzthln/sandglass/compare/v1.1.1...v1.2.0

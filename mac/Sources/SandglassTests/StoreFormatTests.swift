@@ -94,6 +94,28 @@ private func testConfigDocumentIsFrozen() {
           ],
           "categorySeed" : 2,
           "dayStartMinutes" : 180,
+          "dnsFilter" : {
+            "allowedDomains" : [
+
+            ],
+            "blockedDomains" : [
+
+            ],
+            "customListURLs" : [
+
+            ],
+            "enabled" : false,
+            "lists" : [
+              "oisd-nsfw",
+              "hagezi-nsfw",
+              "hagezi-bypass"
+            ],
+            "safeSearch" : true,
+            "upstream" : {
+              "kind" : "cloudflareFamily"
+            },
+            "youTube" : "off"
+          },
           "expiryWarningSeconds" : 60,
           "groupOrder" : [
 

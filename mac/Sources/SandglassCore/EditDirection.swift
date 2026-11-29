@@ -355,7 +355,35 @@ public enum EditDirection {
         !(proposed.dayStartMinutes == current.dayStartMinutes
             && (proposed.preventTimeChange || !current.preventTimeChange)
             && proposed.breakWaitSeconds >= current.breakWaitSeconds
-            && settingsLockHolds(proposed.settingsLock, against: current.settingsLock))
+            && settingsLockHolds(proposed.settingsLock, against: current.settingsLock)
+            && dnsFilterHolds(proposed.dnsFilter, against: current.dnsFilter))
+    }
+
+    /// The DNS filter holds when nothing it blocks gets through afterwards that was stopped
+    /// before. Switching it on, ticking a list, blocking a domain or making YouTube stricter is
+    /// always free; switching it off, unticking a list, removing a block, allowing a domain or
+    /// sending lookups somewhere else is the way out, and a running lock holds it.
+    ///
+    /// **Any change of upstream counts as loosening**, the stricter-looking ones included: whether
+    /// a resolver filters more than another is not something the app can know, and a file that
+    /// can switch to an unfiltered one by a route the lock lets through has no lock on it.
+    /// Everything is compared only while the filter is on: a filter that is off filters nothing,
+    /// so tidying its settings loosens nothing.
+    static func dnsFilterHolds(
+        _ after: DNSFilterSettings, against before: DNSFilterSettings
+    ) -> Bool {
+        guard before.enabled else { return true }
+        func normalized(_ domains: [String]) -> Set<String> {
+            Set(domains.map(DNSFilterSettings.normalized).filter { !$0.isEmpty })
+        }
+        return after.enabled
+            && Set(after.lists).isSuperset(of: Set(before.lists))
+            && Set(after.customListURLs).isSuperset(of: Set(before.customListURLs))
+            && normalized(after.blockedDomains).isSuperset(of: normalized(before.blockedDomains))
+            && normalized(after.allowedDomains).isSubset(of: normalized(before.allowedDomains))
+            && (after.safeSearch || !before.safeSearch)
+            && after.youTube.strictness >= before.youTube.strictness
+            && after.upstream == before.upstream
     }
 
     /// The app-wide lock, field by field.
