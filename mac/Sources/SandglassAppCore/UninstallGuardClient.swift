@@ -10,6 +10,7 @@ public enum UninstallGuardClient {
 
     public enum Problem: Error, LocalizedError, Equatable {
         case alreadyInstalled
+        case notInApplications
         case noHelperInBundle
         case failed(String)
 
@@ -17,6 +18,9 @@ public enum UninstallGuardClient {
             switch self {
             case .alreadyInstalled:
                 return "The protection is already on."
+            case .notInApplications:
+                return "Move Sandglass to /Applications first: that is the copy the protection "
+                    + "keeps."
             case .noHelperInBundle:
                 return "This copy of Sandglass has no protection service in it. Install a "
                     + "release build, or build it with scripts/build-app.sh."
@@ -25,6 +29,8 @@ public enum UninstallGuardClient {
             }
         }
     }
+
+    public static let installedAppPath = "/Applications/Sandglass.app"
 
     /// Whether the service is in place.
     public static func isInstalled() -> Bool {
@@ -55,6 +61,9 @@ public enum UninstallGuardClient {
         wait: TimeInterval, appPath: String = Bundle.main.bundlePath
     ) async throws {
         guard !isInstalled() else { throw Problem.alreadyInstalled }
+        // A copy started from Downloads runs from a random, read-only place macOS moves it to;
+        // protecting that would protect nothing and leave the real one unguarded.
+        guard appPath == installedAppPath else { throw Problem.notInApplications }
         let helper = appPath + "/Contents/MacOS/" + UninstallGuard.bundledHelperName
         guard FileManager.default.isExecutableFile(atPath: helper) else {
             throw Problem.noHelperInBundle

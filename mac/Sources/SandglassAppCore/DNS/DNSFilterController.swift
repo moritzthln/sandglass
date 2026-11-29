@@ -60,6 +60,9 @@ public final class DNSFilterController {
         self.system = system
         lists = BlocklistStore(directory: directory)
         recordStore = DNSFilterRecordStore(directory: directory)
+        // A profile offered before the app last stopped may hold a removal password; it has had
+        // all the time it needed.
+        BrowserPolicyProfile.removeOffer(in: directory, now: .distantFuture)
         record = recordStore.load()
         let resolver = DNSResolver(
             rules: .init(

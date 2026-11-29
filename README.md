@@ -147,7 +147,8 @@ comes back within a minute, and a Sandglass that stopped is started again. To re
 ask in Settings first; when the wait has passed, the service takes itself away and Sandglass
 goes like any other app. A request can be taken back at any time, a longer wait applies at
 once, a shorter one only after the current wait, and moving the clock forward does not shorten
-it. Updates keep working. It is friction for the weak minute: whoever knows the Mac's
+it. Updates keep working; with a build signed by your own certificate the kept copy follows
+them, while a downloaded (ad-hoc signed) release keeps the version it was turned on with. It is friction for the weak minute: whoever knows the Mac's
 administrator password can still remove the service in Terminal.
 
 ### DNS filter (optional)

@@ -134,6 +134,7 @@ public enum BrowserPolicyProfile {
     /// keeps its own copy until it is installed; a locked one carries its password in plain text,
     /// so the file goes soon after.
     static let offerLifetime: TimeInterval = 2 * 60
+    public static var offerLifetimeSeconds: Int { Int(offerLifetime) }
 
     /// Deletes the offered file once it is older than `offerLifetime`.
     public static func removeOffer(in directory: URL, now: Date = Date()) {

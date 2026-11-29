@@ -225,6 +225,14 @@ enum DNSFilterProfileButton {
         do {
             let file = try controller.browserProfileFile(removalPassword: removalPassword)
             NSWorkspace.shared.open(file)
+            if removalPassword != nil {
+                // A locked profile's file holds the password: gone once System Settings has had
+                // time to take it in, whether or not the DNS filter is ticking.
+                Task {
+                    try? await Task.sleep(for: .seconds(BrowserPolicyProfile.offerLifetimeSeconds))
+                    BrowserPolicyProfile.removeOffer(in: file.deletingLastPathComponent(), now: .distantFuture)
+                }
+            }
             return nil
         } catch {
             return "Could not write the profile: " + error.localizedDescription
