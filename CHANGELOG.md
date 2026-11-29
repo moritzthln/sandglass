@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-11-29
+
+### Added
+
+- The passcode screen at the settings door offers "Block everything for…" — 25 or 50 minutes,
+  one, two or four hours, or a custom length up to four hours — without the passcode, since it
+  only makes things stricter. The Block everything card offers the same lengths.
+
 ## [1.4.2] - 2026-11-29
 
 ### Changed
@@ -210,7 +218,8 @@ First public release.
 - Stats page from a local event log.
 - All data on-device in `~/Library/Application Support/Sandglass`.
 
-[Unreleased]: https://github.com/moritzthln/sandglass/compare/v1.4.2...HEAD
+[Unreleased]: https://github.com/moritzthln/sandglass/compare/v1.4.3...HEAD
+[1.4.3]: https://github.com/moritzthln/sandglass/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/moritzthln/sandglass/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/moritzthln/sandglass/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/moritzthln/sandglass/compare/v1.3.0...v1.4.0

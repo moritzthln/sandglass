@@ -27,9 +27,6 @@ import SwiftUI
 struct BlockEverythingCard: View {
     let appState: AppState
 
-    @State private var showsCustom = false
-    @State private var customMinutes = ""
-
     var body: some View {
         SettingsCard(
             "Block everything",
@@ -41,90 +38,8 @@ struct BlockEverythingCard: View {
             if let line = appState.focusSessionLine ?? appState.heldFocusSessionLine {
                 SettingsStateRow(text: line)
             } else {
-                idle
+                BlockEverythingStarter(appState: appState, style: .card)
             }
         }
-    }
-
-    private var idle: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            PrimaryWideMenu(title: "Block everything for…") {
-                ForEach(Self.lengths, id: \.self) { minutes in
-                    Button("\(minutes) minutes") { start(minutes: minutes) }
-                }
-                Button("Custom…") { showsCustom = true }
-            }
-            .disabled(blockedReason != nil)
-            .help(blockedReason ?? "Blocks every group until it ends")
-
-            if showsCustom { customRow }
-            if let blockedReason {
-                SettingsStateRow(text: blockedReason, tone: .secondary)
-            }
-        }
-    }
-
-    /// The two lengths a working block is actually taken in, and then whatever you like.
-    private static let lengths = [25, 50]
-
-    /// Why everything cannot be blocked right now, or `nil` when it can.
-    ///
-    /// Only the emergency pass stops one, and it stops one because starting a session *ends* a
-    /// running pass while the week's pass stays spent — an hour bought once and lost to a misclick,
-    /// with nothing left to buy it back with. Disabling the control says that before the fact; a
-    /// confirmation dialogue would say it after, and cost a dialogue.
-    private var blockedReason: String? {
-        guard case .emergencyPass(let until) = appState.statusKind else { return nil }
-        return "Emergency pass runs until \(appState.clockText(for: until))"
-    }
-
-    private var customRow: some View {
-        HStack(spacing: 8) {
-            TextField(Self.customPlaceholder, text: $customMinutes)
-                .frame(width: 92)
-                .onSubmit(startCustom)
-            // The row outlives the menu that opened it, so a pass starting while it is on screen
-            // has to close the same door the menu above is already holding shut.
-            Button("Start", action: startCustom)
-                .disabled(parsedCustomMinutes == nil || blockedReason != nil)
-            Button("Cancel", action: dismissCustom)
-        }
-    }
-
-    /// One minute to four hours.
-    ///
-    /// Blocking everything is the hardest thing this app does: it ends every running session and
-    /// there is no way out but the week's emergency pass. So an unbounded field was a ten-hour lock
-    /// two keystrokes away, bought by somebody who meant 60 and typed 600. Four hours is longer
-    /// than any working block anybody sits through in one go, and short enough that a slip costs an
-    /// afternoon rather than a day.
-    private static let customRange = 1...240
-
-    private static var customPlaceholder: String {
-        "\(customRange.lowerBound)–\(customRange.upperBound) min"
-    }
-
-    /// `nil` disables Start, so a number outside the range is refused rather than quietly turned
-    /// into one inside it: clamping 600 to 240 would start a block the user did not ask for, and
-    /// this is not a control to be generous with.
-    private var parsedCustomMinutes: Int? {
-        guard let minutes = Int(customMinutes.trimmingCharacters(in: .whitespaces)),
-              Self.customRange.contains(minutes) else { return nil }
-        return minutes
-    }
-
-    private func startCustom() {
-        guard let minutes = parsedCustomMinutes else { return }
-        start(minutes: minutes)
-    }
-
-    private func start(minutes: Int) {
-        appState.startFocusSession(minutes: minutes)
-        dismissCustom()
-    }
-
-    private func dismissCustom() {
-        showsCustom = false
-        customMinutes = ""
     }
 }
