@@ -87,5 +87,6 @@ runArea("safe search", runSafeSearchTests)
 runArea("dns filter policy", runDNSFilterPolicyTests)
 runArea("dns cache", runDNSCacheTests)
 runArea("dns filter in the app", runDNSFilterAppTests)
+runArea("uninstall guard", runUninstallGuardTests)
 
 finishTests()

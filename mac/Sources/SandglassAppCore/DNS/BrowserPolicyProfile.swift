@@ -13,6 +13,10 @@ import Foundation
 /// changes with the filter's settings, so it never has to be reinstalled, and once it is seen
 /// installed its going missing can be held against — see `DNSGuard`.
 ///
+/// **Optionally locked.** With a removal password, macOS asks for that password before the
+/// profile can be removed. Somebody else is meant to type it, so the file is written readable by
+/// the user alone and deleted as soon as the profile is installed — see `removeOffer`.
+///
 /// macOS installs a profile only with the user's own click in System Settings, and removes one
 /// only with the Mac password. Sandglass writes the file and opens it; the rest is the user's.
 public enum BrowserPolicyProfile {
@@ -25,7 +29,7 @@ public enum BrowserPolicyProfile {
 
     /// The profile as a property list, ready to write to a `.mobileconfig` file. UUIDs are
     /// derived from the identifiers, so writing it twice writes the same bytes.
-    public static func document() throws -> Data {
+    public static func document(removalPassword: String? = nil) throws -> Data {
         var payloads: [[String: Any]] = chromiumDomains.map { domain in
             payload(type: domain, name: domain, content: ["DnsOverHttpsMode": "off"])
         }
@@ -38,6 +42,14 @@ public enum BrowserPolicyProfile {
                 ]
             )
         )
+        if let removalPassword, !removalPassword.isEmpty {
+            payloads.append(
+                payload(
+                    type: "com.apple.profileRemovalPassword", name: "removal-password",
+                    content: ["RemovalPassword": removalPassword]
+                )
+            )
+        }
         let profile: [String: Any] = [
             "PayloadType": "Configuration",
             "PayloadVersion": 1,
@@ -102,10 +114,34 @@ public enum BrowserPolicyProfile {
 
     /// Writes the profile next to the settings and hands it to macOS, which files it under
     /// System Settings → Privacy & Security → Profiles for the user to install.
-    public static func offerForInstall(in directory: URL) throws -> URL {
-        let url = directory.appendingPathComponent("Sandglass-Browsers.mobileconfig")
+    public static func offerForInstall(in directory: URL, removalPassword: String? = nil) throws -> URL {
+        let url = offerURL(in: directory)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try document().write(to: url, options: .atomic)
+        // Readable by the user alone from the first byte: a locked profile holds its password.
+        try? FileManager.default.removeItem(at: url)
+        guard FileManager.default.createFile(
+            atPath: url.path, contents: try document(removalPassword: removalPassword),
+            attributes: [.posixPermissions: 0o600]
+        ) else { throw CocoaError(.fileWriteUnknown) }
         return url
+    }
+
+    static func offerURL(in directory: URL) -> URL {
+        directory.appendingPathComponent("Sandglass-Browsers.mobileconfig")
+    }
+
+    /// How long an offered profile stays on disk. Opening it hands it to System Settings, which
+    /// keeps its own copy until it is installed; a locked one carries its password in plain text,
+    /// so the file goes soon after.
+    static let offerLifetime: TimeInterval = 2 * 60
+
+    /// Deletes the offered file once it is older than `offerLifetime`.
+    public static func removeOffer(in directory: URL, now: Date = Date()) {
+        let url = offerURL(in: directory)
+        let attributes = try? FileManager.default.attributesOfItem(atPath: url.path)
+        guard let written = attributes?[.modificationDate] as? Date else { return }
+        if now.timeIntervalSince(written) > offerLifetime {
+            try? FileManager.default.removeItem(at: url)
+        }
     }
 }

@@ -20,22 +20,32 @@ export DEVELOPER_DIR="${DEVELOPER_DIR:-/Library/Developer/CommandLineTools}"
 # is built by its own triple and `lipo` joins them. The test is `DEVELOPER_DIR` rather than
 # `xcode-select -p`, because the line above has already decided which toolchain this build uses
 # and the system-wide selection has nothing to say about it.
-if [ -x "$DEVELOPER_DIR/usr/bin/xcodebuild" ]; then
-  swift build -c release --product Sandglass --arch arm64 --arch x86_64
-  BINARY=".build/apple/Products/Release/Sandglass"
-else
-  swift build -c release --product Sandglass --triple arm64-apple-macosx14.0
-  swift build -c release --product Sandglass --triple x86_64-apple-macosx14.0
-  BINARY="$(mktemp -d)/Sandglass"
-  lipo -create ".build/arm64-apple-macosx/release/Sandglass" \
-       ".build/x86_64-apple-macosx/release/Sandglass" -output "$BINARY"
-fi
+#
+# Two products: the app, and the uninstall protection's root service that ships inside it
+# (`SandglassGuard`, see `UninstallGuard`).
+JOINED="$(mktemp -d)"
+build_universal() {
+  local product="$1"
+  if [ -x "$DEVELOPER_DIR/usr/bin/xcodebuild" ]; then
+    swift build -c release --product "$product" --arch arm64 --arch x86_64
+    cp ".build/apple/Products/Release/$product" "$JOINED/$product"
+  else
+    swift build -c release --product "$product" --triple arm64-apple-macosx14.0
+    swift build -c release --product "$product" --triple x86_64-apple-macosx14.0
+    lipo -create ".build/arm64-apple-macosx/release/$product" \
+         ".build/x86_64-apple-macosx/release/$product" -output "$JOINED/$product"
+  fi
+}
+build_universal Sandglass
+build_universal SandglassGuard
+BINARY="$JOINED/Sandglass"
 
 APP="build/Sandglass.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp scripts/Info.plist "$APP/Contents/Info.plist"
 cp "$BINARY" "$APP/Contents/MacOS/Sandglass"
+cp "$JOINED/SandglassGuard" "$APP/Contents/MacOS/SandglassGuard"
 # The page a blocked tab is navigated to. It is opened straight out of the bundle as a file:// URL
 # — no local HTTP server — so it has to actually be in the bundle: without it every blocked site
 # falls back to the overlay, silently. See `BlockPage`.
@@ -51,11 +61,11 @@ cp Resources/Sandglass.icns "$APP/Contents/Resources/Sandglass.icns"
 # stable identity instead (`SIGN_IDENTITY="My Local Signing" mac/scripts/install.sh`): macOS ties the
 # Accessibility and Automation grants to the signature, and an ad-hoc signature changes with every
 # build, so without one each reinstall silently revokes both permissions.
-if [ -n "${SIGN_IDENTITY:-}" ]; then
-  codesign --force --sign "$SIGN_IDENTITY" "$APP"
-else
-  codesign --force --sign - "$APP"
-fi
+# The helper is signed first: a bundle is only validly signed once every executable inside it is.
+IDENTITY="${SIGN_IDENTITY:--}"
+codesign --force --sign "$IDENTITY" --identifier io.github.moritzthln.sandglass.guard \
+  "$APP/Contents/MacOS/SandglassGuard"
+codesign --force --sign "$IDENTITY" "$APP"
 # Said out loud: a build that quietly lost a slice is the failure this exists to prevent,
 # and it is invisible until somebody on the other architecture cannot open the app.
 echo "Built $APP"

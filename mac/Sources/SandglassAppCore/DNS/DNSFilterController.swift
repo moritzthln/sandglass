@@ -81,7 +81,10 @@ public final class DNSFilterController {
         if settings != applied { apply(settings) }
         ticks += 1
         let servers = system.currentServers()
-        if ticks % 5 == 1 { snapshot.profileInstalled = BrowserPolicyProfile.isInstalled() }
+        if ticks % 5 == 1 {
+            snapshot.profileInstalled = BrowserPolicyProfile.isInstalled()
+            BrowserPolicyProfile.removeOffer(in: directory)
+        }
         if ticks % 3600 == 0, settings.enabled { refreshListsIfDue(settings) }
         let next = DNSGuard.advancing(
             record, enabled: settings.enabled, servers: servers,
@@ -283,8 +286,9 @@ public final class DNSFilterController {
         }
     }
 
-    /// Writes the browser profile and answers where it is, for the app to open.
-    public func browserProfileFile() throws -> URL {
-        try BrowserPolicyProfile.offerForInstall(in: directory)
+    /// Writes the browser profile, locked with `removalPassword` if one is given, and answers
+    /// where it is, for the app to open.
+    public func browserProfileFile(removalPassword: String? = nil) throws -> URL {
+        try BrowserPolicyProfile.offerForInstall(in: directory, removalPassword: removalPassword)
     }
 }

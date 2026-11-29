@@ -137,6 +137,7 @@ struct DNSFilterSearchRows: View {
 struct DNSFilterProfileRow: View {
     let appState: AppState
     @State private var problem: String?
+    @State private var lockingWithPassword = false
 
     private var installed: Bool { appState.dnsFilter?.snapshot.profileInstalled ?? false }
 
@@ -146,9 +147,21 @@ struct DNSFilterProfileRow: View {
             help: "Chrome, Edge, Brave and Firefox can send lookups over their own encrypted DNS, past this filter. The profile turns that off in each of them, the way a school or company would. macOS asks you to approve it once in System Settings → General → Device Management. Removing it later holds every group until it is back.",
             caption: installed ? "Installed." : "Not installed: browsers may look names up on their own."
         ) {
-            if !installed {
-                SecondaryPillButton(title: "Install…") {
-                    problem = DNSFilterProfileButton.install(appState: appState)
+            HStack(spacing: 8) {
+                if !installed {
+                    SecondaryPillButton(title: "Install…") {
+                        problem = DNSFilterProfileButton.install(appState: appState)
+                    }
+                }
+                SecondaryPillButton(title: "Lock with a password…") { lockingWithPassword = true }
+                    .help("Installs the profile so that macOS asks for a password before it can be removed")
+            }
+            .sheet(isPresented: $lockingWithPassword) {
+                ProfilePasswordSheet { password in
+                    lockingWithPassword = false
+                    problem = DNSFilterProfileButton.install(appState: appState, removalPassword: password)
+                } cancel: {
+                    lockingWithPassword = false
                 }
             }
         }
@@ -156,14 +169,61 @@ struct DNSFilterProfileRow: View {
     }
 }
 
+/// The removal password for the browser profile, typed twice. Meant for somebody else's hands:
+/// Sandglass keeps it nowhere, and macOS asks for it before the profile can be removed.
+@MainActor
+private struct ProfilePasswordSheet: View {
+    let submit: (String) -> Void
+    let cancel: () -> Void
+
+    @State private var password = ""
+    @State private var repeated = ""
+
+    private var acceptable: Bool { password.count >= 4 && password == repeated }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Text("Lock the browser profile").font(.headline)
+            Text("Let someone you trust type a password here, and don't keep it yourself. macOS asks for it before the profile can be removed. Sandglass stores it nowhere; the profile file is deleted two minutes after it is handed to System Settings.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            SecureField("Password", text: $password)
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 240)
+            SecureField("Repeat it", text: $repeated)
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 240)
+                .onSubmit { if acceptable { submit(password) } }
+            if !repeated.isEmpty, password != repeated {
+                Text("The two don't match.").font(.caption).foregroundStyle(.orange)
+            }
+            HStack {
+                Button("Cancel", role: .cancel, action: cancel)
+                    .keyboardShortcut(.cancelAction)
+                Button("Install locked profile") { submit(password) }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(!acceptable)
+            }
+            Text("Then approve it in System Settings → General → Device Management. An unlocked profile that is already installed is replaced.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .multilineTextAlignment(.center)
+        .padding(24)
+        .frame(width: 380)
+    }
+}
+
 /// Writes the profile and hands it to System Settings.
 @MainActor
 enum DNSFilterProfileButton {
     /// Answers nil when the profile was handed over, or the sentence to show.
-    static func install(appState: AppState) -> String? {
+    static func install(appState: AppState, removalPassword: String? = nil) -> String? {
         guard let controller = appState.dnsFilter else { return "The filter is not running." }
         do {
-            let file = try controller.browserProfileFile()
+            let file = try controller.browserProfileFile(removalPassword: removalPassword)
             NSWorkspace.shared.open(file)
             return nil
         } catch {

@@ -114,11 +114,18 @@ public struct MacSystemDNS: SystemDNSControlling {
     /// quoting above stands between a service name and the command line — and service names
     /// come from `networksetup` itself.
     static func runAsAdministrator(_ commands: [String]) async throws {
+        try await runAsAdministrator(
+            commands, prompt: "Sandglass wants to send this Mac's DNS through its filter."
+        )
+    }
+
+    /// The same, for another privileged step with its own sentence in the dialog.
+    static func runAsAdministrator(_ commands: [String], prompt: String) async throws {
         let shell = commands.joined(separator: " && ")
         let escaped = shell.replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "\"", with: "\\\"")
         let script = "do shell script \"\(escaped)\" with administrator privileges "
-            + "with prompt \"Sandglass wants to send this Mac's DNS through its filter.\""
+            + "with prompt \"\(prompt)\""
         try await Task.detached {
             do {
                 _ = try run("/usr/bin/osascript", ["-e", script])
