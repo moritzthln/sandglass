@@ -50,7 +50,7 @@ extension DNSResponse {
 
     /// QR=1, opcode 0, RD copied from the query, RA=1 (this server does recurse, through its
     /// upstream), one question.
-    private static func header(for query: DNSQuery, responseCode: UInt8, answerCount: Int) -> [UInt8] {
+    static func header(for query: DNSQuery, responseCode: UInt8, answerCount: Int) -> [UInt8] {
         var flags: UInt16 = 0x8000 | 0x0080 | UInt16(responseCode & 0x0F)
         if query.recursionDesired { flags |= 0x0100 }
         var out: [UInt8] = []

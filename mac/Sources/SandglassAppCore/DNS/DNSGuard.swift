@@ -50,6 +50,9 @@ public enum DNSBypass: Equatable, Sendable {
     case dnsChanged(servers: [String])
     /// The browser profile that switches off the browsers' own encrypted DNS was removed.
     case profileRemoved
+    /// The settings point at the filter, but lookups never reach it: an encrypted DNS profile,
+    /// a VPN's DNS proxy or a DNS app takes them first. Seen by the canary check.
+    case lookupsGoElsewhere
 }
 
 public enum DNSGuard {
@@ -59,8 +62,11 @@ public enum DNSGuard {
         !servers.isEmpty && servers.allSatisfy { $0 == MacSystemDNS.filterAddress || $0 == "::1" }
     }
 
+    /// `lookupsReachFilter` is the canary check's verdict: false only after several misses in a
+    /// row, so a moment after waking or switching networks never holds anything.
     public static func status(
-        enabled: Bool, record: DNSFilterRecord, servers: [String]?, profileInstalled: Bool
+        enabled: Bool, record: DNSFilterRecord, servers: [String]?, profileInstalled: Bool,
+        lookupsReachFilter: Bool = true
     ) -> DNSGuardStatus {
         let pointed = servers.map(pointsAtFilter)
         guard enabled else {
@@ -71,6 +77,7 @@ public enum DNSGuard {
         guard let servers, let pointed else { return record.armed ? .active : .needsSetup }
         guard record.armed else { return pointed ? .active : .needsSetup }
         if !pointed { return .bypassed(.dnsChanged(servers: servers)) }
+        if !lookupsReachFilter { return .bypassed(.lookupsGoElsewhere) }
         if record.profileSeen, !profileInstalled { return .bypassed(.profileRemoved) }
         return .active
     }

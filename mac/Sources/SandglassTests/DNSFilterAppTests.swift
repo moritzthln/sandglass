@@ -14,6 +14,9 @@ func runDNSFilterAppTests() {
     testTheGuardArmsOnlyOnceTheMacPointsHere()
     testTheGuardHoldsWhenDNSGoesElsewhere()
     testTheGuardHoldsWhenTheProfileIsRemoved()
+    testTheCanaryIsAnsweredHereAndNowhereElse()
+    testTheGuardHoldsWhenLookupsGoElsewhere()
+    testTheCanaryTrackerNeedsSeveralMissesInARow()
     testSwitchingOffLeavesTheFilterReleasing()
     testTheLockHoldsTheWaysOut()
     testOldConfigsDecodeWithTheFilterOff()
@@ -273,4 +276,48 @@ private func testABypassedFilterBlocksEveryGroup() {
     }
     engine.dnsFilterBypassed = false
     expectEqual(engine.decision(targetID: target.id), before, "and lets go the moment it is back")
+}
+
+// MARK: - Canary
+
+private func testTheCanaryIsAnsweredHereAndNowhereElse() {
+    for filtering in [true, false] {
+        let upstream = FakeUpstream()
+        let filter = resolver(filtering: filtering, upstream: upstream)
+        let name = DNSCanary.freshName()
+        let response = ask(filter, name)
+        expectEqual(response?.responseCode, DNSResponseCode.noError, "the canary gets an answer (filtering \(filtering))")
+        expectEqual(response?.answers.first?.data, .ipv4(DNSCanary.address), "with the filter's own address")
+        expectEqual(response?.answers.first?.ttl, 0, "never cached on the way")
+        expectEqual(upstream.httpsNames + upstream.plainNames, [], "and it never leaves the Mac")
+    }
+    expect(DNSCanary.freshName() != DNSCanary.freshName(), "every check asks a name never asked before")
+    expect(!DNSCanary.isCanary("sandglass-filter.com"), "a lookalike is not a canary")
+}
+
+private func testTheGuardHoldsWhenLookupsGoElsewhere() {
+    let armed = DNSFilterRecord(armed: true)
+    let status = DNSGuard.status(
+        enabled: true, record: armed, servers: here, profileInstalled: false, lookupsReachFilter: false
+    )
+    expectEqual(status, .bypassed(.lookupsGoElsewhere), "settings pointing here while lookups go elsewhere is a bypass")
+    expect(status.holdsGroups, "which holds every group")
+    expectEqual(
+        DNSGuard.status(enabled: true, record: DNSFilterRecord(), servers: wifi, profileInstalled: false, lookupsReachFilter: false),
+        .needsSetup, "before setup nothing is held"
+    )
+}
+
+private func testTheCanaryTrackerNeedsSeveralMissesInARow() {
+    var tracker = DNSCanaryTracker()
+    expect(tracker.lookupsReachFilter, "a fresh start holds nothing")
+    tracker.record([])
+    tracker.record(["1.2.3.4"])
+    expect(tracker.lookupsReachFilter, "two misses are not enough: a Mac waking up misses a few")
+    expectEqual(tracker.interval, DNSCanaryTracker.waryInterval, "but it checks more often")
+    tracker.record([])
+    expect(!tracker.lookupsReachFilter, "three in a row say lookups go elsewhere")
+    tracker.record([DNSCanary.addressString])
+    expect(tracker.lookupsReachFilter, "one answer from the filter clears it")
+    expectEqual(tracker.interval, DNSCanaryTracker.calmInterval, "and the checks calm down")
 }
