@@ -1,0 +1,78 @@
+import Foundation
+
+/// The second part of the Adult category: large, unambiguously adult sites — tube sites and
+/// their mirrors, cam sites, studios, hentai and rule34 boards, leak and image hosts — each one
+/// also on the OISD NSFW and HaGeZi NSFW blocklists, which is the check that keeps a general
+/// purpose host (a video platform, an image host most people use for other things) off it.
+///
+/// Kept apart from the first forty-three because it reaches existing installs differently: a
+/// fresh install gets the whole category, and a `config.json` that already has Adult gets these
+/// added once, by seed round three — see `DistractionCategory.seedTopUps`.
+enum AdultDomains {
+    static let additions: [String] = [
+        "21sextury.com", "3d-hentai.org", "4tube.com", "8muses.com", "admireme.vip",
+        "adultempire.com", "adulttime.com", "aebn.com", "allporncomic.com", "alohatube.com",
+        "analdin.com", "analvids.com", "ancensored.com", "anyporn.com", "anysex.com",
+        "ashemaletube.com", "asmhentai.com", "assoass.com", "asstr.org", "aznude.com",
+        "babepedia.com", "babes.com", "bangbros18.com", "bellesa.co", "blacked.com",
+        "bongacams.net", "boobpedia.com", "bravotube.net", "brazzersnetwork.com", "cam4.de",
+        "camcontacts.com", "camcrush.com", "cams.com", "camster.com", "camversity.com",
+        "camvideos.tv", "camwhores.tv", "celebjihad.com", "chatrandom.com", "chaturbate.eu",
+        "chaturbate.org", "cherry.tv", "clips4sale.com", "coomer.su", "cumlouder.com",
+        "czechav.com", "daftsex.com", "danbooru.donmai.us", "darkx.com", "data18.com",
+        "ddfnetwork.com", "deeper.com", "devilsfilm.com", "digitalplayground.com", "dinotube.com",
+        "dirtyroulette.com", "dirtyship.com", "dorcelvision.com", "dusktube.com", "dxlive.com",
+        "efukt.com", "egotastic.com", "erome.com", "eroprofile.com", "eroticbeauties.net",
+        "evilangel.com", "f95zone.to", "fakehostel.com", "fakehub.com", "famousinternetgirls.com",
+        "fancentro.com", "fapcat.com", "fapdungeon.com", "fapello.com", "fapfolder.club",
+        "fapopedia.net", "fapster.xxx", "fetishshrine.com", "fikfap.com", "flingster.com",
+        "fpo.xxx", "freeones.com", "fullxxxmovies.net", "fuq.com", "fux.com", "gamelink.com",
+        "gangbangcreampie.com", "gayporno.fm", "gaytube.com", "gelbooru.com", "girlsway.com",
+        "hanime1.me", "hardx.com", "hclips.com", "hdporn92.com", "hdpornvideo.xxx", "hdzog.com",
+        "heavy-r.com", "hentai.tv", "hentai2read.com", "hentaicity.com", "hentaifox.com",
+        "hentaigasm.com", "hentaihaven.xxx", "hentaimama.io", "hentairead.com", "hentaistream.com",
+        "hitomi.la", "hot-sex-tube.com", "hotmovies.com", "hotmovs.com", "hotscope.tv",
+        "hustler.com", "hypnotube.com", "iafd.com", "imagefap.com", "imlive.com", "indexxx.com",
+        "influencersgonewild.com", "inporn.com", "iwantclips.com", "iwara.tv", "ixxx.com",
+        "jable.tv", "javhd.com", "javmost.com", "jerkmate.com", "julesjordan.com", "justfor.fans",
+        "kemono.su", "kink.com", "konachan.com", "leakedmodels.com", "legalporno.com",
+        "lesbea.com", "lewdspot.com", "lewdzone.com", "literotica.com", "livesexasian.com",
+        "loyalfans.com", "luscious.net", "manyvids.com", "marcdorcel.com", "megapornx.com",
+        "metart.com", "missav.com", "missav.ws", "modelhub.com", "mofos.com", "mofosnetwork.com",
+        "motherless.com", "mrskin.com", "muchohentai.com", "multporn.net", "mydirtyhobby.com",
+        "mydirtyhobby.de", "myreadingmanga.info", "newsensations.com", "nhentai.to", "nhentai.xxx",
+        "noodlemagazine.com", "nsfw247.to", "nubiles-porn.com", "nubiles.net", "nudes7.com",
+        "nudogram.com", "nudostar.com", "nutaku.net", "ok.xxx", "okxxx1.com", "oppai.stream",
+        "pandamovies.pw", "paradisehill.cc", "penthouse.com", "pervclips.com", "planetsuzy.org",
+        "playboy.tv", "pmvhaven.com", "porn.biz", "porn00.org", "porn300.com", "porn4days.com",
+        "porn7.xxx", "pornbox.com", "pornburst.xxx", "porncomixonline.net", "porndig.com",
+        "porndish.com", "pornditt.com", "pornerbros.com", "pornfidelity.com", "pornflip.com",
+        "porngem.com", "porngo.com", "pornhat.com", "pornheed.com", "pornhits.com", "pornhub.net",
+        "pornhub.org", "pornhubpremium.com", "pornhubselect.com", "pornjam.com", "pornktube.com",
+        "pornl.com", "pornmd.com", "pornoaffe.com", "pornobae.com", "pornodrome.tv",
+        "pornoeggs.com", "pornohirsch.net", "pornolab.net", "pornomovies.com", "pornone.com",
+        "pornovideoshub.com", "pornoxo.com", "pornpics.com", "pornpics.de", "pornrabbit.com",
+        "pornstarbyface.com", "porntn.com", "porntop.com", "porntube.com", "pornwhite.com",
+        "pornworld.com", "pornxbit.com", "pornxp.com", "pornzog.com", "private.com",
+        "publicagent.com", "puretaboo.com", "pururin.to", "realbooru.com", "recurbate.com",
+        "redgifs.com", "redtube.net", "royalcams.com", "rule34.us", "rule34.world",
+        "rule34hentai.net", "rule34video.com", "sakuralive.com", "sankakucomplex.com",
+        "scrolller.com", "seemomsuck.com", "sex.xxx", "sex3.com", "sexhd.pics", "sexstories.com",
+        "sextvx.com", "sexu.com", "sexvid.pro", "sexvid.xxx", "sexyhub.com", "shemalez.com",
+        "simpcity.su", "simply-hentai.com", "skyprivate.com", "slutroulette.com",
+        "socialmediagirls.com", "spankbang.party", "spizoo.com", "streamate.com", "streamporn.pw",
+        "stripchat.global", "supjav.com", "svscomics.com", "sxyprn.com", "teamskeet.com",
+        "thenude.com", "thisvid.com", "thothub.to", "thotsbay.com", "thumbzilla.com", "tranny.one",
+        "tsumino.com", "tubegalore.com", "tubepornclassic.com", "tubev.sex", "tushy.com",
+        "twistys.com", "txxx.me", "txxx.tube", "upornia.com", "vipergirls.to", "vixen.com",
+        "vjav.com", "voyeurhit.com", "vporn.com", "wankoz.com", "watchfreexxx.net",
+        "watchxxxfree.com", "wetpussygames.com", "whoreshub.com", "wicked.com",
+        "woodmancastingx.com", "x-art.com", "xbabe.com", "xbooru.com", "xcafe.com", "xcams.com",
+        "xfantasy.tv", "xfreehd.com", "xhamster.desi", "xhamster.one", "xhamster18.desi",
+        "xhamster2.com", "xhamster3.com", "xhamsterlive.com", "xlovecam.com", "xmoviesforyou.com",
+        "xnxx.es", "xnxx.health", "xnxx.tv", "xnxx2.pro", "xozilla.com", "xtapes.to", "xvideos.es",
+        "xvideos.red", "xvideos2.com", "xvideos3.com", "xxxbunker.com", "xxxfiles.com",
+        "xxxtik.com", "xxxymovies.com", "yande.re", "yespornplease.com", "youjizz.sex",
+        "youporn.de", "youporngay.com", "yourporn.sexy",
+    ]
+}

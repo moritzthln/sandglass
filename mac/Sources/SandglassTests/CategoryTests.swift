@@ -31,6 +31,7 @@ func runCategoryTests() {
     testThePickerSaysWhatIsTickedWithoutBeingOpened()
     testAFileWithoutCategoriesIsSeededWithTheSix()
     testAnEmptyCategoryListIsKeptRatherThanReseeded()
+    testTheLongerAdultListReachesAnExistingInstallOnce()
     testEditingACategoryReachesEveryGroupThatTickedIt()
     testDeletingACategoryDetachesItsGroupsAndLeavesTheirTargets()
     testAnExceptionDiesWithTheEntryItStruckOff()
@@ -595,4 +596,39 @@ private func testDeletingACategoryPrunesTheExceptionsItLeavesBehind() {
         config.settings(forGroup: "grp:chips")?.categoryExceptions, [netflix],
         "the exception into the deleted list goes, the one into the list that remains stays"
     )
+}
+
+/// A file seeded with the short Adult list gets the second part added once, keeps what the user
+/// put there or took out, and is not topped up again after a later removal.
+private func testTheLongerAdultListReachesAnExistingInstallOnce() {
+    let legacy = #"{"version":1,"targets":[],"groupSettings":{},"categorySeed":2,"#
+        + #""categories":[{"id":"adult","name":"Mine","domains":["pornhub.com","example-own.com"],"bundleIDs":[]}]}"#
+    guard let config = try? SandglassJSON.decoder.decode(Config.self, from: Data(legacy.utf8)),
+          let adult = config.categories.first(where: { $0.id == "adult" }) else {
+        failTest("a file seeded with the short Adult list could not be decoded")
+        return
+    }
+    expectEqual(config.categories.count, 1, "no category is added or brought back")
+    expectEqual(adult.name, "Mine", "the user's name for it stays")
+    expect(adult.domains.contains("example-own.com"), "and so does their own entry")
+    let added = AdultDomainsProbe.additions
+    expect(added.allSatisfy(adult.domains.contains), "every domain of the second part arrives")
+    expectEqual(Set(adult.domains).count, adult.domains.count, "without duplicating one already there")
+
+    var trimmed = config
+    let removed = added[0]
+    trimmed.categories[0].domains.removeAll { $0 == removed }
+    guard let data = try? SandglassJSON.encoder.encode(trimmed),
+          let back = try? SandglassJSON.decoder.decode(Config.self, from: data) else {
+        failTest("the trimmed configuration could not be written and read back")
+        return
+    }
+    expect(!back.categories[0].domains.contains(removed), "a domain removed afterwards stays removed")
+}
+
+/// The additions as the seed round hands them out, read back from the fresh category.
+private enum AdultDomainsProbe {
+    static var additions: [String] {
+        DistractionCategory.seedTopUps[2]?["adult"] ?? []
+    }
 }
