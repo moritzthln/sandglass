@@ -357,13 +357,22 @@ public struct Config: Codable, Equatable, Sendable {
     /// The seed rounds this file has not been offered yet, appended to what it already carries.
     ///
     /// Appended rather than merged by id: what is present is the user's, and a category they
-    /// renamed, emptied or deleted is not a gap to be filled. Only rounds beyond `offered` are
+    /// renamed, emptied or deleted is not a gap to be filled. The one merge is a round's
+    /// `seedTopUps`, which adds domains to a category the file still has under that id. Only rounds beyond `offered` are
     /// added, and `categorySeed` is written back at the current round, so each round reaches a
     /// given file exactly once and never again.
     private static func seeding(
         from offered: Int, into existing: [DistractionCategory]
     ) -> [DistractionCategory] {
-        existing + DistractionCategory.seedRounds.dropFirst(offered).flatMap { $0 }
+        var categories = existing
+        for round in min(offered, DistractionCategory.seedRounds.count)..<DistractionCategory.seedRounds.count {
+            for (id, domains) in DistractionCategory.seedTopUps[round] ?? [:] {
+                guard let index = categories.firstIndex(where: { $0.id == id }) else { continue }
+                let present = Set(categories[index].domains)
+                categories[index].domains += domains.filter { !present.contains($0) }
+            }
+        }
+        return categories + DistractionCategory.seedRounds.dropFirst(offered).flatMap { $0 }
     }
 
     /// Every preset with the week taken out of its `settings`, which is where a preset's week has

@@ -92,7 +92,7 @@ private func testConfigDocumentIsFrozen() {
           "categories" : [
 
           ],
-          "categorySeed" : 2,
+          "categorySeed" : 3,
           "dayStartMinutes" : 180,
           "dnsFilter" : {
             "allowedDomains" : [

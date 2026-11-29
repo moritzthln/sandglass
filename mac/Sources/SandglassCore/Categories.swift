@@ -99,7 +99,15 @@ extension DistractionCategory {
     /// would put a deleted category back on the next launch. `Config.categorySeed` records how
     /// many rounds a file has been offered, so each round is offered exactly once and a deletion
     /// holds forever after. See `Config.seeding(from:into:)`.
-    public static let seedRounds: [[DistractionCategory]] = [firstSix, [adult]]
+    public static let seedRounds: [[DistractionCategory]] = [firstSix, [adult], []]
+
+    /// Domains a round adds to a category a file **already has**, by id — how a longer list
+    /// reaches installs that were seeded with the shorter one. Offered once, like the rounds:
+    /// a domain the user removes afterwards stays removed, and a category they deleted is not
+    /// brought back. Round three added the second part of Adult (`AdultDomains.additions`).
+    public static let seedTopUps: [Int: [String: [String]]] = [
+        2: ["adult": AdultDomains.additions],
+    ]
 
     /// All of them, flat: what a fresh install starts with, and what the suite checks the shape
     /// and the non-overlap of.
@@ -107,10 +115,10 @@ extension DistractionCategory {
 
     /// What used to be a switch on every group with a hard-coded list behind it.
     ///
-    /// **A starting list, not a filter.** Forty of the best-known sites is enough to be worth
-    /// having and small enough to be verifiable by reading it; nothing here pretends to be
-    /// exhaustive, and no third-party blocklist is downloaded — this app has no network and no
-    /// accounts. Anything missing is one entry away, which is the honest shape of the promise.
+    /// **A starting list, not a filter.** The forty-three best-known sites, then a few hundred
+    /// more large ones checked against two public NSFW blocklists (`AdultDomains`). Nothing here
+    /// pretends to be exhaustive — the optional DNS filter is the exhaustive layer — and anything
+    /// missing is one entry away.
     ///
     /// Deliberately conservative in the other direction too, for the reason the six below are:
     /// a list that blocks something it should not is discovered when a page the user needed
@@ -134,7 +142,7 @@ extension DistractionCategory {
             "livejasmin.com", "cam4.com", "myfreecams.com", "camsoda.com", "flirt4free.com",
             "brazzers.com", "realitykings.com", "naughtyamerica.com", "bangbros.com",
             "rule34.xxx", "e-hentai.org", "nhentai.net", "hanime.tv",
-        ],
+        ] + AdultDomains.additions,
         // None of these is a Mac app, and the browser is where they are read.
         bundleIDs: []
     )
