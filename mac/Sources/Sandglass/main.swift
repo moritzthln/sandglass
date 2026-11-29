@@ -165,6 +165,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // construction — what the seed installs already names this bundle, so there would be
         // nothing for a reconcile to correct even if one still had to run.
         logKeepAlive(state.seedKeepAlive())
+        // The DNS filter, off until switched on. Attached rather than passed to `init` so tests
+        // build an `AppState` without a server on port 53.
+        state.attachDNSFilter(DNSFilterController(directory: AppPaths.supportDirectory))
         installTerminationSignalHandler()
 
         // Manual test harness for the overlay. The seeded configuration lives in memory only —

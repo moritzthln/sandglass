@@ -39,6 +39,7 @@ struct SettingsPageView: View {
                 VStack(spacing: Metrics.cardSpacing) {
                     ProtectionCard(appState: appState)
                     GeneralCard(appState: appState)
+                    DNSFilterCard(appState: appState)
                 }
                 VStack(spacing: Metrics.cardSpacing) {
                     BlockEverythingCard(appState: appState)

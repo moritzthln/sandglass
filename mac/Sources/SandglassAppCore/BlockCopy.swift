@@ -30,6 +30,8 @@ public enum BlockCopy {
         case .clockTampered: return "the system clock moved"
         // The one reason whose way through is not a wait, and the words say which way that is.
         case .passwordRequired: return "needs its password"
+        // A condition, like the clock: over when the DNS goes through the filter again.
+        case .dnsFilterBypassed: return "the DNS filter was bypassed"
         }
     }
 

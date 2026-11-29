@@ -200,6 +200,10 @@ public final class AppState {
     /// every other answer in this app has, and it errs the harmless way round: a block that ended
     /// in the last second costs one hide, and the activation right after it goes through.
     @ObservationIgnored private(set) var bluntBlock = BluntBlock.none
+    /// The optional DNS filter, attached by the app after launch — see `attachDNSFilter(_:)`.
+    @ObservationIgnored public private(set) var dnsFilter: DNSFilterController?
+    func dnsFilterAttach(_ filter: DNSFilterController) { dnsFilter = filter }
+    func dnsFilterHolds(_ holds: Bool) { engine.dnsFilterBypassed = holds }
 
     /// The break length the card offers first, and what an unspecified request means. Owned by
     /// `ProtectionBreak` and re-exported here because it is what the menu is written against.
@@ -328,6 +332,7 @@ public final class AppState {
         blocker.sweepBlockedApps()
         expirePasscodeResetIfDue()
         endIdleSettingsVisitIfDue()
+        syncDNSFilter()
         finishMutation()
     }
 

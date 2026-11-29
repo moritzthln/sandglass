@@ -206,6 +206,10 @@ public struct Config: Codable, Equatable, Sendable {
     /// it guards.
     public var settingsLock: SettingsLock
 
+    /// The optional DNS filter — off in every file written before it existed. See
+    /// `DNSFilterSettings`.
+    public var dnsFilter: DNSFilterSettings
+
     public init(
         version: Int,
         targets: [Target],
@@ -221,7 +225,8 @@ public struct Config: Codable, Equatable, Sendable {
         preventTimeChange: Bool = true,
         breakWaitSeconds: Int = Config.defaultBreakWaitSeconds,
         keepAliveSeed: Int = 0,
-        settingsLock: SettingsLock = SettingsLock()
+        settingsLock: SettingsLock = SettingsLock(),
+        dnsFilter: DNSFilterSettings = DNSFilterSettings()
     ) {
         self.version = version
         self.targets = targets
@@ -238,6 +243,7 @@ public struct Config: Codable, Equatable, Sendable {
         self.breakWaitSeconds = breakWaitSeconds
         self.keepAliveSeed = keepAliveSeed
         self.settingsLock = settingsLock
+        self.dnsFilter = dnsFilter
     }
 
     /// Two retired keys are deliberately absent, and a document still carrying either one decodes:
@@ -253,7 +259,7 @@ public struct Config: Codable, Equatable, Sendable {
         case presets, categories, categorySeed
         case dayStartMinutes
         case showsMenuBarCountdown, expiryWarningSeconds, preventTimeChange, breakWaitSeconds
-        case keepAliveSeed, settingsLock
+        case keepAliveSeed, settingsLock, dnsFilter
     }
 
     /// Written by hand for one field: `expiryWarningSeconds` has to be written even when it is
@@ -281,6 +287,7 @@ public struct Config: Codable, Equatable, Sendable {
         try container.encode(breakWaitSeconds, forKey: .breakWaitSeconds)
         try container.encode(keepAliveSeed, forKey: .keepAliveSeed)
         try container.encode(settingsLock, forKey: .settingsLock)
+        try container.encode(dnsFilter, forKey: .dnsFilter)
     }
 
     /// Hand-decoded for the same reason `GroupSettings` is: the newer fields are not `Optional`
@@ -342,6 +349,9 @@ public struct Config: Codable, Equatable, Sendable {
         // not at all.
         settingsLock =
             try container.decodeIfPresent(SettingsLock.self, forKey: .settingsLock) ?? SettingsLock()
+        // A file written before the filter existed has it off, as a fresh install does.
+        dnsFilter = try container.decodeIfPresent(DNSFilterSettings.self, forKey: .dnsFilter)
+            ?? DNSFilterSettings()
     }
 
     /// The seed rounds this file has not been offered yet, appended to what it already carries.

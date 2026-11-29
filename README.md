@@ -33,6 +33,9 @@ and the thing you reach for out of habit. Everything stays on your Mac.
 - **Locks hold loosening; tightening is always allowed.** A settings lock or passcode stops you
   from weakening your rules at 23:40. Adding a site or a longer pause always goes through.
 - **Everything on-device.** No account, no analytics, no server.
+- **An optional DNS filter.** Off by default. Switched on, it blocks adult sites and other whole
+  categories for every app and browser, with SafeSearch, and the settings lock holds it like
+  everything else.
 
 ## How it compares
 
@@ -134,6 +137,30 @@ Block everything for a while, take an unblock that waits first, use the weekly e
 or lock the settings behind a timer or a passcode. An unlocked settings window locks again after
 ten minutes without activity.
 
+### DNS filter (optional)
+
+Off until you switch it on in Settings. Then Sandglass answers the Mac's DNS itself and blocks
+whole categories of sites in every app and browser, private windows included:
+
+- **Lists.** Adult content (OISD NSFW and HaGeZi NSFW) and the encrypted-DNS, VPN and proxy
+  services that would route around the filter are on by default; gambling, ads and threats are a
+  tick away, and any blocklist address of your own can be added. Lists are downloaded straight
+  from their authors once a day.
+- **SafeSearch** for Google, Bing, DuckDuckGo and others, and YouTube's Restricted Mode if you
+  want it, enforced at the network so the engines' own switches cannot undo them.
+- **Where lookups go.** What is not blocked is looked up over encrypted DNS: Cloudflare for
+  Families by default, or Cloudflare, Quad9, your own NextDNS profile or any DNS-over-HTTPS
+  address. Answers are kept for at least five minutes, so a NextDNS profile sees a fraction of
+  the queries it would otherwise.
+- **Holding.** Switching it on asks once for your Mac password, to point the Mac's DNS at
+  Sandglass. Switching it off, unticking a list, allowing a domain or changing where lookups go
+  is held by the settings lock. If the Mac's DNS is pointed somewhere else while the filter is
+  on, every group is held until it is put back. A small profile switches off the browsers' own
+  encrypted DNS (Chrome, Edge, Brave, Firefox); removing it holds every group too.
+
+If you ever remove Sandglass while the filter is on, give the Mac its DNS back with
+`networksetup -setdnsservers Wi-Fi Empty` (and the same for any other network service).
+
 ## Install
 
 1. **Download** `Sandglass-<version>.zip` from the
@@ -218,13 +245,18 @@ scripts/install.sh                # build, then replace /Applications/Sandglass.
 
 ## Privacy
 
-Nothing leaves your Mac. There is no network code in Sandglass.
+Nothing leaves your Mac. With the DNS filter off — the default — there is no network traffic
+from Sandglass at all. Switched on, it downloads the lists you ticked from their authors and sends
+the DNS lookups it does not block, encrypted, to the service you chose; nothing goes to a server
+of Sandglass's, because there is none.
 
 Your data is two JSON files and one log, in `~/Library/Application Support/Sandglass/`:
 
 - `config.json`: your groups, time windows and settings
 - `state.json`: today's counters, running sessions and breaks
 - `events.jsonl`: a local history of opens, used for the Stats page
+- `dns-filter.json` and `DNS/lists/`: the DNS filter's own state and downloaded lists, once it
+  has been switched on
 
 When you add a website, Sandglass can suggest sites from your browsers' local history. It reads
 the history files on your Mac and nothing more. Safari's history is behind
@@ -239,6 +271,7 @@ Remove the agent first, otherwise launchd starts the app again within seconds:
 launchctl bootout gui/$(id -u)/io.github.moritzthln.sandglass.agent
 rm -f ~/Library/LaunchAgents/io.github.moritzthln.sandglass.agent.plist
 rm -rf /Applications/Sandglass.app
+networksetup -setdnsservers Wi-Fi Empty               # only if the DNS filter was on
 rm -rf ~/Library/Application\ Support/Sandglass    # your settings and history
 ```
 

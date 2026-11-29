@@ -81,8 +81,11 @@ private func testTheTwoReasonsItAnswersAndTheRestItDoesNot() {
     let soft = BlockReason.allCases.filter { !BluntBlock.hardReasons.contains($0) }
     expectEqual(
         Set(soft),
-        [.budgetExhausted, .cooldown, .focusSession, .timeLimit, .clockTampered, .passwordRequired],
-        "the six that are deliberately left alone"
+        [
+            .budgetExhausted, .cooldown, .focusSession, .timeLimit, .clockTampered, .passwordRequired,
+            .dnsFilterBypassed,
+        ],
+        "the seven that are deliberately left alone"
     )
 }
 

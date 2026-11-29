@@ -334,6 +334,10 @@ struct EngineReadout {
     /// when it is not. Derived every time it is asked, so it clears itself the moment the clock
     /// is put right.
     var clockWarningLine: String? { engine.clockWarningLine }
+    /// The line shown while the DNS filter is on and the Mac's DNS goes around it.
+    var dnsWarningLine: String? {
+        engine.dnsFilterBypassed ? "DNS no longer goes through the filter — blocks held" : nil
+    }
 
     // `lockText(_:)` stood here, turning the engine's refusal of an edit into the sentence a
     // screen shows. The engine refuses no edit, so there is nothing left to translate: what a

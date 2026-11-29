@@ -22,6 +22,9 @@ import Foundation
 public enum BlockReason: String, Codable, Sendable, CaseIterable {
     case schedule, datedBlock, budgetExhausted, cooldown, focusSession, timeLimit, clockTampered
     case passwordRequired
+    /// The DNS filter was switched on and the Mac's DNS no longer goes through it. Like
+    /// `clockTampered`, a condition rather than a time: it is over when the DNS is put back.
+    case dnsFilterBypassed
 }
 
 /// What the engine says should happen when a target is opened.

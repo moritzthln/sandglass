@@ -72,6 +72,7 @@ struct StatusReadout {
     private func degradedLines(config: Config, blunt: BluntBlock) -> [String] {
         persistence.degradedLines
             + (readout.clockWarningLine.map { [$0] } ?? [])
+            + (readout.dnsWarningLine.map { [$0] } ?? [])
             + permissions.degradedLines(config: config, blunt: blunt)
     }
 }
