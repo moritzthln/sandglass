@@ -135,7 +135,8 @@ boundary: anyone with an administrator account can still remove the app.
 
 Block everything for a while, take an unblock that waits first, use the weekly emergency pass,
 or lock the settings behind a timer or a passcode. An unlocked settings window locks again after
-ten minutes without activity.
+ten minutes without activity. The passcode screen itself offers "Block everything for…", so you
+can lock everything down without the passcode.
 
 ### DNS filter (optional)
 

@@ -57,8 +57,10 @@ struct SettingsDoorView: View {
             }
             entry
                 .padding(.top, 26)
-            recovery
+            lockDown
                 .padding(.top, 14)
+            recovery
+                .padding(.top, 18)
         }
         .multilineTextAlignment(.center)
         .frame(width: Metrics.doorColumnWidth)
@@ -139,6 +141,24 @@ struct SettingsDoorView: View {
             .fixedSize(horizontal: false, vertical: true)
             .opacity(problem == nil ? 0 : 1)
             .accessibilityHidden(problem == nil)
+    }
+
+    // MARK: - The way in the other direction
+
+    /// Blocking every group, offered at the door because it needs no passcode: it only makes
+    /// things stricter, and the moment somebody wants to lock everything down is often the
+    /// moment they would rather not be let into the settings. While one runs, the door says
+    /// until when instead, the way the Block everything card does.
+    @ViewBuilder
+    private var lockDown: some View {
+        if let line = appState.focusSessionLine ?? appState.heldFocusSessionLine {
+            Text(line)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            BlockEverythingStarter(appState: appState, style: .door)
+        }
     }
 
     // MARK: - The way out
