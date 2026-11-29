@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-11-30
+
+### Added
+
+- Uninstall protection, off by default. Turned on in Settings with a wait of your choice (one
+  hour to 30 days), it installs a small root service that puts a deleted Sandglass back and starts
+  a stopped one again. Uninstalling starts with a request in Settings; once the wait has passed
+  the service removes itself. Requests can be taken back, a shorter wait only applies after the
+  current one, and the countdown follows time that really passed, not the system clock.
+- "Lock with a password…" for the DNS filter's browser profile: macOS then asks for that password
+  before the profile can be removed. Sandglass keeps the password nowhere and deletes the profile
+  file two minutes after handing it to System Settings.
+
 ## [1.4.3] - 2026-11-29
 
 ### Added

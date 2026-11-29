@@ -10,6 +10,9 @@ let package = Package(
         // UI framework: AppKit, SwiftUI and UserNotifications all live in Sandglass.
         .target(name: "SandglassAppCore", dependencies: ["SandglassCore"]),
         .executableTarget(name: "Sandglass", dependencies: ["SandglassCore", "SandglassAppCore"]),
+        // The uninstall protection's root service, shipped inside the app bundle. See
+        // `UninstallGuard`.
+        .executableTarget(name: "SandglassGuard", dependencies: ["SandglassCore"]),
         .executableTarget(name: "SandglassTests", dependencies: ["SandglassCore", "SandglassAppCore"]),
     ]
 )

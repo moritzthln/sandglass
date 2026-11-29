@@ -138,6 +138,19 @@ or lock the settings behind a timer or a passcode. An unlocked settings window l
 ten minutes without activity. The passcode screen itself offers "Block everything for…", so you
 can lock everything down without the passcode.
 
+### Uninstall protection (optional)
+
+Off until you turn it on in Settings, with a wait you choose: an hour, six hours, a day, three
+days, a week, or any number of hours up to 30 days. Turning it on asks once for your Mac
+password and puts a small root service in place that keeps Sandglass on the Mac: a deleted copy
+comes back within a minute, and a Sandglass that stopped is started again. To remove Sandglass,
+ask in Settings first; when the wait has passed, the service takes itself away and Sandglass
+goes like any other app. A request can be taken back at any time, a longer wait applies at
+once, a shorter one only after the current wait, and moving the clock forward does not shorten
+it. Updates keep working; with a build signed by your own certificate the kept copy follows
+them, while a downloaded (ad-hoc signed) release keeps the version it was turned on with. It is friction for the weak minute: whoever knows the Mac's
+administrator password can still remove the service in Terminal.
+
 ### DNS filter (optional)
 
 Off until you switch it on in Settings. Then Sandglass answers the Mac's DNS itself and blocks
@@ -159,7 +172,9 @@ whole categories of sites in every app and browser, private windows included:
   on, every group is held until it is put back — and so it is when lookups stop reaching the
   filter although the settings still point at it (an encrypted DNS profile, a VPN or a DNS app
   taking them first), which Sandglass checks every 30 seconds with a test name only it answers. A small profile switches off the browsers' own
-  encrypted DNS (Chrome, Edge, Brave, Firefox); removing it holds every group too.
+  encrypted DNS (Chrome, Edge, Brave, Firefox); removing it holds every group too. "Lock with a
+  password…" installs it so macOS asks for a password before it can be removed — let somebody
+  else type it. Sandglass keeps it nowhere and deletes the profile file two minutes later.
 
 If you ever remove Sandglass while the filter is on, give the Mac its DNS back with
 `networksetup -setdnsservers Wi-Fi Empty` (and the same for any other network service).
@@ -268,7 +283,9 @@ suggestions.
 
 ## Uninstall
 
-Remove the agent first, otherwise launchd starts the app again within seconds:
+If the uninstall protection is on, ask to uninstall in Settings → Uninstall protection and wait
+until it has removed itself; until then a deleted copy comes back. Then remove the agent,
+otherwise launchd starts the app again within seconds:
 
 ```sh
 launchctl bootout gui/$(id -u)/io.github.moritzthln.sandglass.agent

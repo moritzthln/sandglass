@@ -45,6 +45,7 @@ struct SettingsPageView: View {
                     BlockEverythingCard(appState: appState)
                     UnblockCard(appState: appState)
                     SettingsLockCard(appState: appState)
+                    UninstallProtectionCard()
                 }
             }
             SettingsFooter(appState: appState)
