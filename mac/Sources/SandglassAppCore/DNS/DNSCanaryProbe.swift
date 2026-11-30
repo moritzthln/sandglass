@@ -63,6 +63,10 @@ public struct SystemResolverLookup: SystemLookingUp {
 
 /// Counts canary misses in a row. One answer from the filter clears them; only several misses
 /// in a row say lookups go elsewhere, so a Mac just waking or changing networks holds nothing.
+///
+/// It also remembers which DNS servers the Mac had when the filter last answered. A VPN that puts
+/// its own resolver in front and forwards to the filter (NordVPN with custom DNS 127.0.0.1) is
+/// no bypass, but only an answer seen with exactly those servers says so.
 public struct DNSCanaryTracker: Equatable, Sendable {
     public static let missesToHold = 3
     /// Seconds between checks while all is well, and while misses are piling up or holding.
@@ -70,21 +74,32 @@ public struct DNSCanaryTracker: Equatable, Sendable {
     public static let waryInterval = 10
 
     public private(set) var misses = 0
+    /// The servers the Mac had when the filter last answered the canary; `nil` after a miss.
+    public private(set) var answeredWith: [String]?
 
     public init() {}
 
     public var lookupsReachFilter: Bool { misses < Self.missesToHold }
-    public var interval: Int { misses == 0 ? Self.calmInterval : Self.waryInterval }
+    public var interval: Int {
+        misses == 0 && answeredWith != nil ? Self.calmInterval : Self.waryInterval
+    }
 
-    public mutating func record(_ addresses: [String]) {
+    /// Whether the last check, made with exactly these servers, was answered by the filter.
+    public func vouches(for servers: [String]) -> Bool { answeredWith == servers }
+
+    /// `servers` are the Mac's DNS servers when the check was asked.
+    public mutating func record(_ addresses: [String], servers: [String] = []) {
         if addresses.contains(DNSCanary.addressString) {
             misses = 0
+            answeredWith = servers
         } else {
             misses += 1
+            answeredWith = nil
         }
     }
 
     public mutating func reset() {
         misses = 0
+        answeredWith = nil
     }
 }

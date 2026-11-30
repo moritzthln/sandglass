@@ -64,9 +64,13 @@ public enum DNSGuard {
 
     /// `lookupsReachFilter` is the canary check's verdict: false only after several misses in a
     /// row, so a moment after waking or switching networks never holds anything.
+    ///
+    /// `lookupsVouched` says the filter answered the canary with exactly these servers in place:
+    /// a VPN's own resolver that forwards to the filter. Only that lets other servers pass; a
+    /// fresh change holds at once until a check proves it.
     public static func status(
         enabled: Bool, record: DNSFilterRecord, servers: [String]?, profileInstalled: Bool,
-        lookupsReachFilter: Bool = true
+        lookupsReachFilter: Bool = true, lookupsVouched: Bool = false
     ) -> DNSGuardStatus {
         let pointed = servers.map(pointsAtFilter)
         guard enabled else {
@@ -76,7 +80,7 @@ public enum DNSGuard {
         // Mac waking up with Wi-Fi off must not hold every group.
         guard let servers, let pointed else { return record.armed ? .active : .needsSetup }
         guard record.armed else { return pointed ? .active : .needsSetup }
-        if !pointed { return .bypassed(.dnsChanged(servers: servers)) }
+        if !pointed, !lookupsVouched { return .bypassed(.dnsChanged(servers: servers)) }
         if !lookupsReachFilter { return .bypassed(.lookupsGoElsewhere) }
         if record.profileSeen, !profileInstalled { return .bypassed(.profileRemoved) }
         return .active

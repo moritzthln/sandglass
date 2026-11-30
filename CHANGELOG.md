@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-11-30
+
+### Fixed
+
+- A VPN whose own resolver forwards to the DNS filter (for example NordVPN with custom DNS
+  `127.0.0.1`) no longer holds every group. Other DNS servers pass only while the filter's test
+  name comes back through them, checked with exactly those servers; a new resolver is held until
+  the first check, and one missed check holds again.
+
 ## [1.5.0] - 2026-11-30
 
 ### Added
@@ -231,7 +240,9 @@ First public release.
 - Stats page from a local event log.
 - All data on-device in `~/Library/Application Support/Sandglass`.
 
-[Unreleased]: https://github.com/moritzthln/sandglass/compare/v1.4.3...HEAD
+[Unreleased]: https://github.com/moritzthln/sandglass/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/moritzthln/sandglass/compare/v1.5.0...v1.5.1
+[1.5.0]: https://github.com/moritzthln/sandglass/compare/v1.4.3...v1.5.0
 [1.4.3]: https://github.com/moritzthln/sandglass/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/moritzthln/sandglass/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/moritzthln/sandglass/compare/v1.4.0...v1.4.1

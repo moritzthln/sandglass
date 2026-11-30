@@ -171,7 +171,10 @@ whole categories of sites in every app and browser, private windows included:
   is held by the settings lock. If the Mac's DNS is pointed somewhere else while the filter is
   on, every group is held until it is put back — and so it is when lookups stop reaching the
   filter although the settings still point at it (an encrypted DNS profile, a VPN or a DNS app
-  taking them first), which Sandglass checks every 30 seconds with a test name only it answers. A small profile switches off the browsers' own
+  taking them first), which Sandglass checks every 30 seconds with a test name only it answers.
+  A VPN can still be used: set its custom DNS to `127.0.0.1` (NordVPN: Settings → DNS). Its own
+  resolver then forwards to Sandglass, and once the test name comes back through it nothing is
+  held; until then, and as soon as a check misses, every group is. A small profile switches off the browsers' own
   encrypted DNS (Chrome, Edge, Brave, Firefox); removing it holds every group too. "Lock with a
   password…" installs it so macOS asks for a password before it can be removed — let somebody
   else type it. Sandglass keeps it nowhere and deletes the profile file two minutes later.
