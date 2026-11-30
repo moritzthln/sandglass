@@ -17,6 +17,7 @@ func runDNSFilterAppTests() {
     testTheCanaryIsAnsweredHereAndNowhereElse()
     testTheGuardHoldsWhenLookupsGoElsewhere()
     testTheCanaryTrackerNeedsSeveralMissesInARow()
+    testAVPNResolverThatForwardsHereIsNoBypass()
     testSwitchingOffLeavesTheFilterReleasing()
     testTheLockHoldsTheWaysOut()
     testOldConfigsDecodeWithTheFilterOff()
@@ -320,4 +321,39 @@ private func testTheCanaryTrackerNeedsSeveralMissesInARow() {
     tracker.record([DNSCanary.addressString])
     expect(tracker.lookupsReachFilter, "one answer from the filter clears it")
     expectEqual(tracker.interval, DNSCanaryTracker.calmInterval, "and the checks calm down")
+}
+
+private func testAVPNResolverThatForwardsHereIsNoBypass() {
+    let armed = DNSFilterRecord(armed: true)
+    let vpn = ["100.64.0.2"]
+    var tracker = DNSCanaryTracker()
+    expect(!tracker.vouches(for: vpn), "nothing is vouched for before a check")
+    expectEqual(
+        DNSGuard.status(
+            enabled: true, record: armed, servers: vpn, profileInstalled: false,
+            lookupsVouched: tracker.vouches(for: vpn)
+        ),
+        .bypassed(.dnsChanged(servers: vpn)), "a new resolver holds at once, until a check proves it"
+    )
+    expectEqual(tracker.interval, DNSCanaryTracker.waryInterval, "and the check comes soon")
+
+    tracker.record([DNSCanary.addressString], servers: vpn)
+    expectEqual(
+        DNSGuard.status(
+            enabled: true, record: armed, servers: vpn, profileInstalled: false,
+            lookupsVouched: tracker.vouches(for: vpn)
+        ),
+        .active, "a VPN resolver the filter answers through is no bypass"
+    )
+    expect(!tracker.vouches(for: wifi), "the answer vouches only for the servers it was seen with")
+
+    tracker.record([], servers: vpn)
+    expect(!tracker.vouches(for: vpn), "one miss is enough to stop vouching")
+    expectEqual(
+        DNSGuard.status(
+            enabled: true, record: armed, servers: vpn, profileInstalled: false,
+            lookupsVouched: tracker.vouches(for: vpn)
+        ),
+        .bypassed(.dnsChanged(servers: vpn)), "so a resolver that stops forwarding holds again"
+    )
 }

@@ -101,7 +101,8 @@ public final class DNSFilterController {
         let status = DNSGuard.status(
             enabled: settings.enabled, record: record, servers: servers,
             profileInstalled: snapshot.profileInstalled,
-            lookupsReachFilter: canary.lookupsReachFilter
+            lookupsReachFilter: canary.lookupsReachFilter,
+            lookupsVouched: servers.map(canary.vouches(for:)) ?? false
         )
         keepServer(running: settings.enabled || status == .releasing || pointsHere(servers))
         if snapshot.status != status { snapshot.status = status }
@@ -110,9 +111,11 @@ public final class DNSFilterController {
     }
 
     /// While the filter is on, set up and answering, asks the system resolver for a canary name
-    /// now and then — see `DNSCanary`. Anything else resets the count: there is nothing to check.
+    /// now and then — see `DNSCanary`. Also while the Mac's DNS points elsewhere: a VPN resolver
+    /// that forwards here is told apart from a real bypass only this way. With no network or no
+    /// filter running there is nothing to check, and the count starts over.
     private func checkLookupsReachFilter(settings: DNSFilterSettings, servers: [String]?) {
-        guard settings.enabled, record.armed, pointsHere(servers), server.isRunning else {
+        guard settings.enabled, record.armed, let servers, server.isRunning else {
             canary.reset()
             return
         }
@@ -121,7 +124,7 @@ public final class DNSFilterController {
         let lookup = lookup
         Task { [weak self] in
             let addresses = await lookup.addresses(of: DNSCanary.freshName())
-            self?.canary.record(addresses)
+            self?.canary.record(addresses, servers: servers)
             self?.canaryInFlight = false
         }
     }
