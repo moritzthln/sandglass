@@ -98,6 +98,9 @@ private func testConfigDocumentIsFrozen() {
             "allowedDomains" : [
 
             ],
+            "allowedWithoutCode" : [
+
+            ],
             "blockedDomains" : [
 
             ],

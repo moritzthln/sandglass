@@ -179,6 +179,13 @@ whole categories of sites in every app and browser, private windows included:
   password…" installs it so macOS asks for a password before it can be removed — let somebody
   else type it. Sandglass keeps it nowhere and deletes the profile file two minutes later.
 
+- **Allowing without the passcode, for work.** `mac/scripts/sandglass-allow <domain>` allows a
+  domain at once, without the passcode, while Sandglass is running. Refused whatever is asked:
+  anything the adult or gambling lists block (or a parent that would let such a name through),
+  encrypted-DNS and Private Relay names, the hosts SafeSearch looks after, your own blocked
+  domains, your app groups' domains, and names as broad as `com` or `co.uk`. Domains allowed this
+  way are listed apart under "Always allowed" in Settings.
+
 If you ever remove Sandglass while the filter is on, give the Mac its DNS back with
 `networksetup -setdnsservers Wi-Fi Empty` (and the same for any other network service).
 
