@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Allows a domain in Sandglass's DNS filter without the passcode — for work, not for a way out.
+# The running app checks the domain against fixed rules (see `QuickAllow`): adult and gambling
+# lists, encrypted-DNS names, SafeSearch hosts, your own blocks and your app groups are refused.
+#
+#   usage: mac/scripts/sandglass-allow <domain or address>
+set -euo pipefail
+[ $# -eq 1 ] || { echo "usage: sandglass-allow <domain>" >&2; exit 2; }
+
+DIR="${SANDGLASS_SUPPORT_DIR:-$HOME/Library/Application Support/Sandglass}"
+REQUEST="$DIR/quick-allow-request.json"
+RESULT="$DIR/quick-allow-result.json"
+ID="$(uuidgen)"
+
+pgrep -x Sandglass >/dev/null || { echo "Sandglass is not running." >&2; exit 1; }
+rm -f "$RESULT"
+/usr/bin/python3 -c 'import json,sys; print(json.dumps({"id": sys.argv[1], "domain": sys.argv[2]}))' \
+  "$ID" "$1" > "$REQUEST.tmp"
+mv "$REQUEST.tmp" "$REQUEST"
+
+for _ in $(seq 1 60); do
+  if [ -f "$RESULT" ] && /usr/bin/python3 - "$RESULT" "$ID" <<'PY'
+import json, sys
+r = json.load(open(sys.argv[1]))
+if r.get("id") != sys.argv[2]:
+    sys.exit(1)
+print(("allowed: " if r["allowed"] else "refused: ") + r["domain"] + " — " + r["message"])
+sys.exit(0 if r["allowed"] else 3)
+PY
+  then exit 0
+  else
+    status=$?
+    [ "$status" -eq 3 ] && exit 3
+  fi
+  sleep 0.5
+done
+echo "No answer from Sandglass within 30 seconds." >&2
+exit 1

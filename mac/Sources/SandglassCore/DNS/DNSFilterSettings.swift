@@ -25,6 +25,9 @@ public struct DNSFilterSettings: Codable, Equatable, Sendable {
     public var blockedDomains: [String]
     /// Domains never blocked, whatever the lists say. Subdomains included.
     public var allowedDomains: [String]
+    /// Those of `allowedDomains` added without the passcode, through `QuickAllow`, so Settings can
+    /// list them apart.
+    public var allowedWithoutCode: [String]
     /// Google, Bing and DuckDuckGo answer with their safe search only.
     public var safeSearch: Bool
     /// YouTube's Restricted Mode, which hides a good deal of ordinary video as well; off unless
@@ -43,6 +46,7 @@ public struct DNSFilterSettings: Codable, Equatable, Sendable {
         customListURLs: [String] = [],
         blockedDomains: [String] = [],
         allowedDomains: [String] = [],
+        allowedWithoutCode: [String] = [],
         safeSearch: Bool = true,
         youTube: YouTubeRestriction = .off,
         upstream: DNSUpstream = .cloudflareFamily
@@ -52,13 +56,15 @@ public struct DNSFilterSettings: Codable, Equatable, Sendable {
         self.customListURLs = customListURLs
         self.blockedDomains = blockedDomains
         self.allowedDomains = allowedDomains
+        self.allowedWithoutCode = allowedWithoutCode
         self.safeSearch = safeSearch
         self.youTube = youTube
         self.upstream = upstream
     }
 
     private enum CodingKeys: String, CodingKey {
-        case enabled, lists, customListURLs, blockedDomains, allowedDomains, safeSearch, youTube
+        case enabled, lists, customListURLs, blockedDomains, allowedDomains, allowedWithoutCode
+        case safeSearch, youTube
         case upstream
     }
 
@@ -72,6 +78,7 @@ public struct DNSFilterSettings: Codable, Equatable, Sendable {
         customListURLs = try container.decodeIfPresent([String].self, forKey: .customListURLs) ?? []
         blockedDomains = try container.decodeIfPresent([String].self, forKey: .blockedDomains) ?? []
         allowedDomains = try container.decodeIfPresent([String].self, forKey: .allowedDomains) ?? []
+        allowedWithoutCode = try container.decodeIfPresent([String].self, forKey: .allowedWithoutCode) ?? []
         safeSearch = try container.decodeIfPresent(Bool.self, forKey: .safeSearch) ?? fresh.safeSearch
         // An unknown spelling from a later build is read as the strictest this build knows,
         // rather than failing the whole file.

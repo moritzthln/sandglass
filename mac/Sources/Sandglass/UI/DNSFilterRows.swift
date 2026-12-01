@@ -267,8 +267,21 @@ struct DNSFilterDomainRows: View {
             entries: settings.allowedDomains,
             placeholder: "example.com",
             normalize: Self.domain,
-            commit: { domains in edit { $0.allowedDomains = domains } }
+            commit: { domains in
+                edit {
+                    $0.allowedDomains = domains
+                    $0.allowedWithoutCode = $0.allowedWithoutCode.filter(domains.contains)
+                }
+            }
         )
+        let quick = settings.allowedWithoutCode.filter(settings.allowedDomains.contains)
+        if !quick.isEmpty {
+            SettingsStateRow(
+                text: "Added without the passcode, with scripts/sandglass-allow: "
+                    + quick.joined(separator: ", ") + ".",
+                tone: .secondary
+            )
+        }
     }
 
     /// A host name as typed, or pasted as an address, reduced to the domain the filter keeps.

@@ -202,6 +202,9 @@ public final class AppState {
     @ObservationIgnored private(set) var bluntBlock = BluntBlock.none
     /// The optional DNS filter, attached by the app after launch — see `attachDNSFilter(_:)`.
     @ObservationIgnored public private(set) var dnsFilter: DNSFilterController?
+    /// A `QuickAllow` request is being checked; the next waits. See `AppState+QuickAllow`.
+    @ObservationIgnored var quickAllowBusy = false
+    @ObservationIgnored private var ticksSinceLaunch = 0
     func dnsFilterAttach(_ filter: DNSFilterController) { dnsFilter = filter }
     func dnsFilterHolds(_ holds: Bool) { engine.dnsFilterBypassed = holds }
 
@@ -333,6 +336,8 @@ public final class AppState {
         expirePasscodeResetIfDue()
         endIdleSettingsVisitIfDue()
         syncDNSFilter()
+        ticksSinceLaunch += 1
+        pickUpQuickAllowRequest(tick: ticksSinceLaunch)
         finishMutation()
     }
 

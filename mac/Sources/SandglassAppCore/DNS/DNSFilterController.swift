@@ -27,7 +27,7 @@ public final class DNSFilterController {
 
     public private(set) var snapshot = Snapshot()
 
-    @ObservationIgnored private let directory: URL
+    @ObservationIgnored public let directory: URL
     @ObservationIgnored private let system: SystemDNSControlling
     @ObservationIgnored private let resolver: DNSResolver
     @ObservationIgnored private let server: DNSServer
@@ -156,6 +156,26 @@ public final class DNSFilterController {
     private func refreshCounters() async {
         let counters = await resolver.snapshot()
         if snapshot.counters != counters { snapshot.counters = counters }
+    }
+
+    /// Whether the adult and gambling lists block `domain`, a name above it or anything under
+    /// it — `QuickAllow`'s one question that needs the lists. Read from the downloaded files
+    /// whether or not they are ticked, off the main thread: a few megabytes, asked rarely.
+    public func protectedListsCover(_ domain: String) async -> Bool {
+        let store = lists
+        var texts: [String] = []
+        for id in QuickAllow.protectedLists {
+            guard let entry = DNSBlocklist.entry(id: id) else { continue }
+            if let text = await store.cachedText(for: .init(id: entry.id, url: entry.url)) {
+                texts.append(text)
+            }
+        }
+        return await Task.detached(priority: .userInitiated) {
+            texts.contains { text in
+                let blocked = DomainList.parse(text).blocked
+                return QuickAllow.covers(domain, blocked: DomainSet(blocked), entries: blocked)
+            }
+        }.value
     }
 
     // MARK: - Settings
