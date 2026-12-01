@@ -170,8 +170,9 @@ public final class DNSFilterController {
                 texts.append(text)
             }
         }
+        let found = texts
         return await Task.detached(priority: .userInitiated) {
-            texts.contains { text in
+            found.contains { text in
                 let blocked = DomainList.parse(text).blocked
                 return QuickAllow.covers(domain, blocked: DomainSet(blocked), entries: blocked)
             }
