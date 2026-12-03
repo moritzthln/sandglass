@@ -82,6 +82,7 @@ final class OverlaySet {
         var onOpen: () -> Void
         var onDismiss: () -> Void
         var onUnlock: (String) -> String?
+        var bypass: BypassOffer?
     }
 
     init() {
@@ -107,10 +108,11 @@ final class OverlaySet {
         model: PauseScreenModel,
         onOpen: @escaping () -> Void,
         onDismiss: @escaping () -> Void,
-        onUnlock: @escaping (String) -> String?
+        onUnlock: @escaping (String) -> String?,
+        bypass: BypassOffer? = nil
     ) {
         let presentation = Presentation(
-            model: model, onOpen: onOpen, onDismiss: onDismiss, onUnlock: onUnlock
+            model: model, onOpen: onOpen, onDismiss: onDismiss, onUnlock: onUnlock, bypass: bypass
         )
         showing = presentation
         if windows.isEmpty {
@@ -198,7 +200,8 @@ final class OverlaySet {
             model: presentation.model,
             onOpen: presentation.onOpen,
             onDismiss: presentation.onDismiss,
-            onUnlock: presentation.onUnlock
+            onUnlock: presentation.onUnlock,
+            bypass: presentation.bypass
         )
     }
 

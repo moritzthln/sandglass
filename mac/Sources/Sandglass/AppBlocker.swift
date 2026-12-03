@@ -307,8 +307,41 @@ final class AppBlocker: BlockerControlling {
             model: model,
             onOpen: { [weak self] in self?.openPressed() },
             onDismiss: { [weak self] in self?.dismissPressed() },
-            onUnlock: { [weak self] password in self?.unlockPressed(password) }
+            onUnlock: { [weak self] password in self?.unlockPressed(password) },
+            bypass: bypassOffer(for: subject)
         )
+    }
+
+    /// "Open without the password" for the subject in front, where its group has a price.
+    private func bypassOffer(for subject: BlockSubject) -> BypassOffer? {
+        guard let appState else { return nil }
+        let quote: BypassQuote?
+        switch subject {
+        case .app(let bundleID, _):
+            quote = appState.displayInfo(forBundleID: bundleID)
+                .flatMap { appState.bypassQuote(targetID: $0.targetID) }
+        case .page(let url, _, _):
+            quote = appState.bypassQuote(forURL: url)
+        }
+        guard let quote else { return nil }
+        return BypassOffer(euros: quote.euros) { [weak self] in self?.bypassPressed(quote) }
+    }
+
+    /// The price paid on the pause screen: the same endings as the password.
+    private func bypassPressed(_ quote: BypassQuote) -> String? {
+        guard let appState, let subject else { return nil }
+        guard let attempt = appState.openWithoutPassword(quote) else { return BypassCopy.notWritten }
+        switch attempt {
+        case .unlocked:
+            letThrough(subject)
+        case .refused(let decision):
+            if !present(decision, info: displayInfo(of: subject, in: appState), for: subject) {
+                letThrough(subject)
+            }
+        case .wrong, .lockedOut, .noSettingsPasscode:
+            break
+        }
+        return AccessCopy.problem(after: attempt)
     }
 
     /// No way through, so no screen: the application is hidden and the menu bar carries why.
@@ -605,8 +638,13 @@ extension AppBlocker: PageBlockerHost {
     /// the block page — `recheckFrontmost` resolves the parked one first — so the tab is already
     /// on its way to the site when the browser is handed back the keyboard.
     func askForPassword(name: String, target: String, browser: NSRunningApplication) {
+        let bypass = appState?.bypassQuote(forURL: target).map { quote in
+            BypassOffer(euros: quote.euros) { [weak self] in
+                self?.webBypassPaid(quote, browser: browser)
+            }
+        }
         passwordPanel.show(
-            name: name, target: target,
+            name: name, target: target, bypass: bypass,
             submit: { [weak self] password in
                 self?.webPasswordTyped(password, target: target, browser: browser)
             },
@@ -619,6 +657,19 @@ extension AppBlocker: PageBlockerHost {
 
     func passwordNoLongerAsked(target: String) {
         passwordPanel.close(ifAbout: target)
+    }
+
+    private func webBypassPaid(_ quote: BypassQuote, browser: NSRunningApplication) -> String? {
+        guard let appState else { return nil }
+        guard let attempt = appState.openWithoutPassword(quote) else { return BypassCopy.notWritten }
+        switch attempt {
+        case .unlocked, .refused(.notManaged), .refused(.allowed):
+            passwordPanel.close()
+            browser.activate()
+            return nil
+        case .wrong, .lockedOut, .noSettingsPasscode, .refused:
+            return AccessCopy.problem(after: attempt)
+        }
     }
 
     private func webPasswordTyped(

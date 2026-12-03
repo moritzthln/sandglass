@@ -132,6 +132,34 @@ struct OpenLedger {
         return result
     }
 
+    /// What skipping the password costs here, or `nil` where it cannot be skipped.
+    func bypassQuote(targetID: String) -> BypassQuote? { engine.bypassQuote(targetID: targetID) }
+
+    func bypassQuote(url: String) -> BypassQuote? { engine.bypassQuote(url: url) }
+
+    /// The ledger file the bypasses are written to.
+    var debtBook: DebtBook { persistence.debtBook }
+
+    /// The settings passcode, counted like every password that is it. `nil` means it matched.
+    func verifySettingsPasscode(_ typed: String) -> AccessAttempt? {
+        engine.verifySettingsPasscode(typed)
+    }
+
+    /// Skips the password for the quoted price: the debt is written and flushed first, and only
+    /// then does the group open. A write that fails throws and opens nothing.
+    func openWithoutPassword(_ quote: BypassQuote) throws -> AccessAttempt {
+        let book = persistence.debtBook
+        let now = clock.now
+        let result = try engine.openPaidBypass(quote) { quote in
+            try book.append(DebtEntry(
+                ts: now, kind: .bypass, groupID: quote.groupID, groupName: quote.groupName,
+                euros: quote.euros
+            ))
+        }
+        if case .unlocked = result { appendEvent(EventKind.open, groupID: quote.groupID) }
+        return result
+    }
+
     /// Check a group's access password without opening anything. `nil` means it matched.
     func verifyAccessPassword(_ password: String, groupID: String) -> AccessAttempt? {
         engine.verifyAccessPassword(password, groupID: groupID)

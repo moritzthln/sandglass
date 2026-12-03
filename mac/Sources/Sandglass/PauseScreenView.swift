@@ -14,6 +14,8 @@ struct PauseScreenView: View {
     let onDismiss: () -> Void
     /// What the password field does in `.password` mode: the line to show under it, or `nil`.
     var onUnlock: (String) -> String? = { _ in nil }
+    /// "Open without the password", where the group has a price.
+    var bypass: BypassOffer?
 
     /// The live countdown, tagged with the model it was started for.
     ///
@@ -87,7 +89,7 @@ struct PauseScreenView: View {
                 Text("Opens only with its password.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
-                AccessPasswordField(submit: onUnlock)
+                AccessPasswordField(submit: onUnlock, bypass: bypass)
             }
         }
     }

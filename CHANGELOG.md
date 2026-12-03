@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-04
+
+### Added
+
+- Open a password group without the password, for a price set per group. Every such open is
+  written to a debt ledger (`debts.jsonl`) before the group opens; Settings shows what is owed,
+  and only the settings passcode marks money as paid. Groups have no price until one is set, and
+  setting or lowering it is held by the lock.
+
 ## [1.6.0] - 2026-12-01
 
 ### Added
@@ -249,7 +258,8 @@ First public release.
 - Stats page from a local event log.
 - All data on-device in `~/Library/Application Support/Sandglass`.
 
-[Unreleased]: https://github.com/moritzthln/sandglass/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/moritzthln/sandglass/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/moritzthln/sandglass/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/moritzthln/sandglass/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/moritzthln/sandglass/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/moritzthln/sandglass/compare/v1.4.3...v1.5.0

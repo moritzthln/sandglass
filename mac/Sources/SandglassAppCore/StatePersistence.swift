@@ -65,6 +65,9 @@ final class StatePersistence {
     /// blocked and every screen still has something honest to show.
     static let emptyConfig = Config(version: 1, targets: [], groupSettings: [:])
 
+    /// The debt ledger beside the other files. See `DebtBook`.
+    var debtBook: DebtBook { DebtBook(directory: store.directory) }
+
     init(store: Store) {
         self.store = store
     }

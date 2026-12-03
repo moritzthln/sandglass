@@ -69,7 +69,7 @@ public enum StoreError: Error, Equatable {
 ///
 /// Not thread-safe; confine it to one thread or actor (the app confines it to the MainActor).
 public final class Store {
-    private let directory: URL
+    public let directory: URL
     private let fm = FileManager.default
 
     /// The only schema version V1 accepts. See `SandglassJSON` for how the format may grow.

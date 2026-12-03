@@ -129,6 +129,18 @@ password holds it, and turning
 off "Start at login and keep running" asks for it. It is a household lock, not a security
 boundary: anyone with an administrator account can still remove the app.
 
+#### Open without the password, for money
+
+A password group can also be given a price in euros. The block then offers **Open without the
+password · 10 €** beside the field; after a second press to confirm, the price is written to the
+debt ledger and the group opens for the same time the password would. Nothing is charged
+anywhere: the ledger in Settings shows what is owed to whoever holds the password, they are paid by
+hand, and only the settings passcode marks money as paid. Nothing in the app removes a line. The
+entry is written to disk before the group opens, so a bypass that could not be written opens
+nothing. Groups have no price until one is set, and setting or lowering it is held by the lock
+like the password itself; raising it or switching it off is not. A price never opens what the
+password could not: strict windows, a date you set and "Block everything" still win.
+
 ### Settings and locks
 
 <img alt="The Settings page: protection status, start at login, Accessibility granted, block or unblock everything, and the settings lock." src="assets/settings.png" width="880">
@@ -278,11 +290,12 @@ from Sandglass at all. Switched on, it downloads the lists you ticked from their
 the DNS lookups it does not block, encrypted, to the service you chose; nothing goes to a server
 of Sandglass's, because there is none.
 
-Your data is two JSON files and one log, in `~/Library/Application Support/Sandglass/`:
+Your data is a few local files in `~/Library/Application Support/Sandglass/`:
 
 - `config.json`: your groups, time windows and settings
 - `state.json`: today's counters, running sessions and breaks
 - `events.jsonl`: a local history of opens, used for the Stats page
+- `debts.jsonl`: the debt ledger, only when a group has a price for opening without its password
 - `dns-filter.json` and `DNS/lists/`: the DNS filter's own state and downloaded lists, once it
   has been switched on
 
