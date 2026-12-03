@@ -11,9 +11,12 @@ import SwiftUI
 @MainActor
 struct AccessPasswordField: View {
     let submit: (String) -> String?
+    /// "Open without the password", where the group has a price. See `BypassOffer`.
+    var bypass: BypassOffer?
 
     @State private var text = ""
     @State private var problem: String?
+    @State private var confirmingBypass = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -27,6 +30,9 @@ struct AccessPasswordField: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(text.isEmpty)
+            if let bypass {
+                bypassControl(bypass)
+            }
             if let problem {
                 Text(problem)
                     .font(.caption)
@@ -37,6 +43,29 @@ struct AccessPasswordField: View {
         .onAppear { focused = true }
     }
 
+    /// Two presses, so one stray click never runs up a debt: the first asks, the second pays.
+    @ViewBuilder
+    private func bypassControl(_ bypass: BypassOffer) -> some View {
+        if confirmingBypass {
+            VStack(spacing: 6) {
+                Text("Add \(bypass.euros) € to the debt ledger and open?")
+                    .font(.callout)
+                HStack(spacing: 8) {
+                    Button("Cancel") { confirmingBypass = false }
+                    Button("Pay \(bypass.euros) € and open") {
+                        confirmingBypass = false
+                        problem = bypass.pay()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.orange)
+                }
+            }
+        } else {
+            Button("Open without the password · \(bypass.euros) €") { confirmingBypass = true }
+                .buttonStyle(.link)
+        }
+    }
+
     /// The field is emptied after every try, right or wrong: the typed password is not kept a
     /// moment longer than the one check it was typed for.
     private func attempt() {
@@ -45,6 +74,13 @@ struct AccessPasswordField: View {
         text = ""
         problem = submit(typed)
     }
+}
+
+/// "Open without the password" for a group that has a price: what it costs, and what paying does.
+/// `pay` answers the line to show under the field, or `nil` when the group opened.
+struct BypassOffer {
+    let euros: Int
+    let pay: () -> String?
 }
 
 /// The small window a block page's "Enter password" button raises.
@@ -64,10 +100,10 @@ final class AccessPasswordPanel: NSObject, NSWindowDelegate {
     private var asked: (target: String, cancel: () -> Void)?
 
     func show(
-        name: String, target: String,
+        name: String, target: String, bypass: BypassOffer? = nil,
         submit: @escaping (String) -> String?, cancel: @escaping () -> Void
     ) {
-        let content = AccessPasswordPrompt(name: name, submit: submit, cancel: cancel)
+        let content = AccessPasswordPrompt(name: name, bypass: bypass, submit: submit, cancel: cancel)
         let window = panel ?? makePanel()
         window.contentView = NSHostingView(rootView: content)
         panel = window
@@ -118,6 +154,7 @@ final class AccessPasswordPanel: NSObject, NSWindowDelegate {
 @MainActor
 private struct AccessPasswordPrompt: View {
     let name: String
+    let bypass: BypassOffer?
     let submit: (String) -> String?
     let cancel: () -> Void
 
@@ -129,7 +166,7 @@ private struct AccessPasswordPrompt: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
-            AccessPasswordField(submit: submit)
+            AccessPasswordField(submit: submit, bypass: bypass)
             Button("Cancel", role: .cancel, action: cancel)
                 .keyboardShortcut(.cancelAction)
         }

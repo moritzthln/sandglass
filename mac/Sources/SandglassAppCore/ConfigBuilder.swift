@@ -221,6 +221,7 @@ public enum ConfigBuilder {
         // **Nor does the access password**, for the passcode's reason: a code nobody chose for
         // this group, which would have to be remembered as belonging to two.
         copied.accessPassword = nil
+        copied.bypassEuros = nil
         // **Nor does the dated block**, and for the same reason: it is a one-shot promise about one
         // group, made once and for a reason. A copy is a new group with nothing in it yet, and
         // handing it somebody else's week off — which a lock could then hold them to — would be the
@@ -512,6 +513,7 @@ public enum ConfigBuilder {
         // And the access password, which no preset carries either: picking one must not open a
         // group that was set to open only with its password.
         chosen.passwordMode = current.passwordMode
+        chosen.bypassEuros = current.bypassEuros
         return chosen
     }
 
@@ -549,6 +551,7 @@ public enum ConfigBuilder {
         probe.blockedUntilDay = nil
         // A fact about this group that no preset carries, so it says nothing about which one fits.
         probe.passwordMode = .none
+        probe.bypassEuros = nil
         return probe
     }
 

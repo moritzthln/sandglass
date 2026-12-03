@@ -338,6 +338,17 @@ public struct GroupSettings: Codable, Equatable, Sendable {
 
     private var storedBlockedUntilDay: String?
 
+    /// What skipping this group's password costs, in whole euros, or `nil` where it cannot be
+    /// skipped — which is every group until somebody sets a price.
+    ///
+    /// Only meaningful while the password is what holds the group: the pause screen and the block
+    /// page offer "Open without the password" beside the field, and taking it writes the price to
+    /// the debt ledger (`DebtLedger`) before anything opens. It opens nothing a harder block holds.
+    ///
+    /// Setting a price, or lowering one, is a way past the password and moves like one: the lock
+    /// holds it (`EditDirection.lockHolds`). Raising it or taking it away is a tightening.
+    public var bypassEuros: Int?
+
     /// Whether this group blocks anything that `Config.targets` cannot name.
     ///
     /// Two ways in, and both reach the browser with nothing listed as a target: a live category
@@ -408,7 +419,7 @@ public struct GroupSettings: Codable, Equatable, Sendable {
         case enabled, rules
         case categories, categoryExceptions
         case lockMinutes, passcode, passcodeForgotStartedAt, ignoresAppWideUnblocks
-        case blockedUntilDay, accessPassword, passwordOnlyInStrictWindows
+        case blockedUntilDay, accessPassword, passwordOnlyInStrictWindows, bypassEuros
         /// Keys older files carry and this build no longer writes. `schedule`, `alwaysBlock` and
         /// `preset` are read on the way in — see `init(from:)`. The rest are not read at all and
         /// are listed only so the reason they are absent is written down beside the ones that
@@ -491,6 +502,7 @@ public struct GroupSettings: Codable, Equatable, Sendable {
         if case .inStrictWindows = passwordMode {
             try container.encode(true, forKey: .passwordOnlyInStrictWindows)
         }
+        try container.encodeIfPresent(bypassEuros, forKey: .bypassEuros)
     }
 
     /// Decoded by hand for the fields that are not `Optional`: a `config.json` written before
@@ -554,6 +566,10 @@ public struct GroupSettings: Codable, Equatable, Sendable {
         // to `.bad` and costs the user every group they have, over one malformed string. The
         // setter above is what turns it down; this only has to hand it over.
         blockedUntilDay = try container.decodeIfPresent(String.self, forKey: .blockedUntilDay)
+        // Absent means the password cannot be skipped, which is what every file written before the
+        // price existed meant. A price that is not a positive number is the same answer.
+        bypassEuros = (try? container.decodeIfPresent(Int.self, forKey: .bypassEuros)).flatMap { $0 }
+            .flatMap { $0 > 0 ? $0 : nil }
         // Absent means the group opens through its budget, which is what every file written
         // before the password existed meant. Present but unreadable is **still a password** — the
         // settings passcode — because reading it as none would open the group on a decode error.

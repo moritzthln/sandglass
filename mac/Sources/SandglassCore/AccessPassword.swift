@@ -164,6 +164,19 @@ extension RulesEngine {
         }
     }
 
+    /// Checks the settings passcode through the counter every password that *is* it shares, so a
+    /// prompt that asks for it — marking a debt paid — buys no extra guesses. `nil` means it
+    /// matched; `.noSettingsPasscode` that none is set.
+    public func verifySettingsPasscode(_ typed: String) -> AccessAttempt? {
+        advanceToNow()
+        return countingAttempts {
+            $0.check(
+                typed, against: .settingsPasscode, settingsPasscode: config.settingsLock.passcode,
+                at: reading
+            )
+        }
+    }
+
     /// The password is only looked at while it is the one thing standing in the way. Anything
     /// else is answered without reading it, so a guess made inside a strict window is neither
     /// checked nor counted — there was nothing for it to open — and neither is one typed at a

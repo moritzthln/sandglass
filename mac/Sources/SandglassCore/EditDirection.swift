@@ -223,6 +223,16 @@ public enum EditDirection {
             // however the edit gets there: narrowing an existing password, or setting password
             // and scope in one go. Taking that way away again is a tightening anyone may make.
             && (!opensStrictWindows(after) || opensStrictWindows(before))
+            // A price is a way past the password: setting one where there was none, or lowering
+            // it, is the loosening. Raising it or taking it away again is anyone's to do.
+            && bypassHolds(after.bypassEuros, against: before.bypassEuros)
+    }
+
+    /// No price stays no price; an existing price may only rise or go.
+    public static func bypassHolds(_ after: Int?, against before: Int?) -> Bool {
+        guard let after else { return true }
+        guard let before else { return false }
+        return after >= before
     }
 
     /// Whether the group's strict windows open with its password.

@@ -89,5 +89,6 @@ runArea("dns cache", runDNSCacheTests)
 runArea("dns filter in the app", runDNSFilterAppTests)
 runArea("uninstall guard", runUninstallGuardTests)
 runArea("allowing without the passcode", runQuickAllowTests)
+runArea("paying instead of the password", runPaidBypassTests)
 
 finishTests()

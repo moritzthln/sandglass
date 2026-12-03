@@ -64,6 +64,29 @@ struct GroupAccessCard: View {
                         .disabled(tighteningOnly && !settings.passwordOnlyInStrictWindows)
                 }
             }
+            if settings.accessPassword != nil {
+                Divider().overlay(Palette.hairline).padding(.vertical, 6)
+                SettingsRow(
+                    "Open without the password, for money",
+                    help: "Off: only the password opens this group. On: the block also offers"
+                        + " “Open without the password” for this price. Every time it is used, the"
+                        + " price goes to the debt ledger in Settings, which only the settings"
+                        + " passcode can mark as paid. Setting or lowering the price is held by the"
+                        + " lock like the password; raising it or switching it off is not.",
+                    caption: settings.bypassEuros.map { "Costs \($0) € each time." }
+                ) {
+                    HStack(spacing: 8) {
+                        if settings.bypassEuros != nil {
+                            Stepper(value: price, in: priceFloor...1000) {
+                                Text("\(settings.bypassEuros ?? 0) €").monospacedDigit()
+                            }
+                            .fixedSize()
+                        }
+                        SettingsToggle(isOn: bypassOn, label: "Open without the password, for money")
+                            .disabled(tighteningOnly && settings.bypassEuros == nil)
+                    }
+                }
+            }
             if case .custom = settings.accessPassword {
                 Divider().overlay(Palette.hairline).padding(.vertical, 6)
                 SettingsRow(
@@ -140,6 +163,23 @@ struct GroupAccessCard: View {
                 }
             }
         )
+    }
+
+    /// A new price starts at 5 €.
+    private var bypassOn: Binding<Bool> {
+        Binding(
+            get: { settings.bypassEuros != nil },
+            set: { settings.bypassEuros = $0 ? 5 : nil }
+        )
+    }
+
+    private var price: Binding<Int> {
+        Binding(get: { settings.bypassEuros ?? 1 }, set: { settings.bypassEuros = max(1, $0) })
+    }
+
+    /// While a lock holds the page only a higher price is offered: lowering it is a loosening.
+    private var priceFloor: Int {
+        tighteningOnly ? (settings.bypassEuros ?? 1) : 1
     }
 
     /// `nil` means the sheet closes. The current password is checked against this group's own
