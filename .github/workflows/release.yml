@@ -41,7 +41,14 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
+        # A release published by hand (with its changelog notes) moments before the tag arrives
+        # is the release. Its zip and the SHA-256 in its notes belong together, so it is left
+        # untouched rather than overwritten with this build.
         run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "::notice::Release $GITHUB_REF_NAME already exists; leaving it as published."
+            exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" \
             "build/Sandglass-$VERSION.zip" "build/Sandglass-$VERSION.zip.sha256" \
             --title "Sandglass $VERSION" --generate-notes
